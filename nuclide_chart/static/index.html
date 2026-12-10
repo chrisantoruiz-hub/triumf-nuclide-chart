@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chart of nuclides — AME2026 / NUBASE2026</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <strong>Chart of nuclides</strong>
+  <span class="sub">AME2026 · NUBASE2026 · NNDC NuDat 3 colours</span>
+  <nav id="modes" aria-label="Colour by"></nav>
+  <span class="spacer"></span>
+  <button id="fit" title="Fit the selected region">Fit</button>
+  <button id="editMeas">TRIUMF measurements…</button>
+</header>
+<main>
+  <div id="view">
+    <canvas id="cv"></canvas>
+    <div id="tip" hidden></div>
+    <div id="hint">Scroll to zoom · drag to pan · click a box for details</div>
+  </div>
+  <aside>
+    <section>
+      <h3 id="legendTitle">Legend</h3>
+      <div id="legend"></div>
+    </section>
+    <section>
+      <h3>Selected nuclide</h3>
+      <div id="info"><em>Click a box.</em></div>
+    </section>
+    <section>
+      <h3>TRIUMF overlay</h3>
+      <label><input type="checkbox" id="overlay" checked> Show measured isotopes</label>
+      <div id="typeColors"></div>
+      <div class="small" id="measFile"></div>
+    </section>
+    <section>
+      <h3>Style</h3>
+      <div id="styleCtl"></div>
+      <button id="resetStyle" class="small">Reset style</button>
+    </section>
+    <section>
+      <h3>Region and scale</h3>
+      <div class="grid2">
+        <label>Z min <input type="number" id="zmin" min="0"></label>
+        <label>Z max <input type="number" id="zmax" min="0"></label>
+        <label>N min <input type="number" id="nmin" min="0"></label>
+        <label>N max <input type="number" id="nmax" min="0"></label>
+        <label>Scale min <input type="number" id="vmin" placeholder="auto"></label>
+        <label>Scale max <input type="number" id="vmax" placeholder="auto"></label>
+      </div>
+      <label><input type="checkbox" id="est" checked> Colour '#' (systematics) values</label>
+      <div class="small">The continuous scales run from the minimum to the maximum in the region, as NuDat does for the visible nuclides.</div>
+    </section>
+    <section>
+      <h3>Export</h3>
+      <div class="grid2">
+        <label>Box size (mm) <input type="number" id="boxmm" min="1" step="0.5" value="10"></label>
+        <label>Detail <select id="detail">
+          <option value="0">Colour only</option><option value="1">+ label</option><option value="2" selected>Full</option></select></label>
+        <label>PNG dpi <input type="number" id="dpi" min="30" max="1200" value="150"></label>
+        <label><input type="checkbox" id="legendOn" checked> Legend</label>
+      </div>
+      <label>Title <input type="text" id="title" placeholder="optional"></label>
+      <div class="small" id="sizeInfo"></div>
+      <button id="svgBtn">Save SVG</button> <button id="pngBtn">Save PNG</button>
+      <div class="small" id="exportMsg"></div>
+    </section>
+    <section class="small" id="prov"></section>
+  </aside>
+</main>
+
+<dialog id="measDlg">
+  <form method="dialog" id="measForm">
+    <h3>Measured isotopes at TRIUMF</h3>
+    <p class="small">One row per study. A nuclide with several study types gets one horizontal stripe per type. Saved to <code id="measPath"></code> (CSV, versioned with the repo).</p>
+    <div class="tablewrap">
+    <table id="measTable">
+      <thead><tr><th>Nuclide</th><th>Type</th><th>Facility</th><th>Year</th><th>Reference</th><th>Notes</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+    <div id="measErr" class="err"></div>
+    <menu>
+      <button type="button" id="addRow">Add row</button>
+      <span class="spacer"></span>
+      <button value="cancel" formnovalidate>Cancel</button>
+      <button type="button" id="saveMeas" class="primary">Save</button>
+    </menu>
+  </form>
+</dialog>
+<script src="/static/app.js"></script>
+</body>
+</html>
