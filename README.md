@@ -13,7 +13,27 @@ python3 -m nuclide_chart --no-browser --port 8767 --measurements data/triumf_mea
 
 The app needs Python ≥ 3.10 and the standard library only. Tests need `pytest`.
 
-The data files are read from the lab (`lab/knowledge/data/…`). The app finds that folder by walking up from the package, so it works from the main clone and from worktrees. Set `NUCLIDE_CHART_DATA` to use another copy. All three files are sha256-pinned, and the app refuses to start if a hash does not match.
+### Getting the data
+
+The app does not ship the evaluation files. Download these three from the IAEA mirror of the Atomic Mass Data Center into one folder, with this layout:
+
+```
+<data>/ame2026/mass.mas26.txt        https://www-nds.iaea.org/amdc/ame2026/mass.mas26.txt
+<data>/ame2026-rct/rct2.mas26.txt    https://www-nds.iaea.org/amdc/ame2026/rct2.mas26.txt
+<data>/nubase2026/nubase.mas26.txt   https://www-nds.iaea.org/amdc/ame2026/nubase.mas26.txt
+```
+
+Then point the app at that folder:
+
+```bash
+export NUCLIDE_CHART_DATA=/path/to/<data>
+```
+
+Without `NUCLIDE_CHART_DATA`, the app looks for a `lab/knowledge/data` folder in a parent directory, which is where the author's lab environment keeps them. All three files are sha256-pinned (`nuclide_chart/data.py`, `SHA256`), and the app refuses to start if a hash does not match, so a later revision of a file is detected rather than silently used.
+
+Please cite the evaluations when you use the chart:
+- AME2026: W.J. Huang et al., Chin. Phys. C 50, 120002 and 120003 (2026), doi:10.1088/1674-1137/aebcec.
+- NUBASE2026: F.G. Kondev et al., Chin. Phys. C 50, 120001 (2026), doi:10.1088/1674-1137/aebced.
 
 ## Features
 
