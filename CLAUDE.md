@@ -1,6 +1,6 @@
-# nuclide-chart
+# triumf-nuclide-chart
 
-Part of the lab environment; scientific integrity rules: @../lab/CLAUDE.md (charter). Work in a worktree: `git -C ../nuclide-chart worktree add -b agent/<task> ../.worktrees/chart/<task> main`, or use `../lab/tools/worktree.sh chart <task>` once `chart` is listed in `../lab/.claude/hooks/repos.json`. **PUBLIC** on GitHub (chrisantoruiz-hub/nuclide-chart); private copy on gitlab.triumf.ca/ruiz. Never commit data files, TRIUMF-internal material or credentials; ask the PI before any commit or push.
+Part of the lab environment; scientific integrity rules: @../lab/CLAUDE.md (charter). Work in a worktree: `git -C ../triumf-nuclide-chart worktree add -b agent/<task> ../.worktrees/chart/<task> main`, or use `../lab/tools/worktree.sh chart <task>` once `chart` is listed in `../lab/.claude/hooks/repos.json`. **PUBLIC** on GitHub (chrisantoruiz-hub/triumf-nuclide-chart); private copy on gitlab.triumf.ca/ruiz/triumf-nuclide-chart. (A different, older `nuclide-chart` repo also exists on both; it is unrelated.) Never commit data files, TRIUMF-internal material or credentials; ask the PI before any commit or push.
 
 Chart of nuclides from AME2026 + NUBASE2026 with NNDC NuDat 3 colours, a TRIUMF measurement overlay, and SVG/PNG export. Stdlib Python HTTP server (`nuclide_chart/server.py`) + one canvas page (`nuclide_chart/static/`).
 

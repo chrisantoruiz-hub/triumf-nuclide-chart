@@ -1,4 +1,4 @@
-# nuclide-chart
+# triumf-nuclide-chart
 
 A chart of the nuclides (Z vs N) drawn from **AME2026** and **NUBASE2026**, using the colour scheme of the NNDC NuDat 3 chart. It includes an overlay for isotopes measured at TRIUMF and exports vector SVG for large-format printing.
 
