@@ -83,3 +83,9 @@ def test_all_modes_render(loaded, mode):
     text = svg.render(nucs, mode, {"detail": 0}, None, {}, provenance=prov)
     ET.fromstring(text)
     assert text.count("<rect") >= len(nucs)
+
+
+def test_fade_rounds_like_js_math_round():
+    """app.js `blend` uses Math.round (halves up). Example from critic
+    EXP-0009 m2: #3152a5 at fade 0.55 has B = 165 + 90*0.55 = 214.5 -> 215."""
+    assert svg._blend("#3152a5", 0.55)[-2:] == "d7"      # 215

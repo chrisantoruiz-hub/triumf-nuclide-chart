@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import datetime as _dt
 import json
+import math
 from xml.sax.saxutils import escape
 
 from . import chart as ch
@@ -37,7 +38,9 @@ def _blend(hex_color: str, f: float) -> str:
     if f <= 0:
         return hex_color
     rgb = [int(hex_color[i:i + 2], 16) for i in (1, 3, 5)]
-    return "#%02x%02x%02x" % tuple(round(c + (255 - c) * f) for c in rgb)
+    # math.floor(x + 0.5) = JS Math.round, as app.js `blend` uses; Python's
+    # round() rounds halves to even and differed by 1 (critic EXP-0009 m2).
+    return "#%02x%02x%02x" % tuple(math.floor(c + (255 - c) * f + 0.5) for c in rgb)
 
 
 def _f(x: float) -> str:

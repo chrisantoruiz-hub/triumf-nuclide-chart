@@ -44,7 +44,25 @@ The data files are read from the lab (`lab/knowledge/data/…`). The app finds t
 | Half-life, J^π, decay modes and branchings, abundance | `nubase.mas26.txt` (NUBASE2026, Kondev et al., Chin. Phys. C 50, 120001 (2026)) | evaluation, shown as printed |
 | Half-life in seconds | NUBASE value × unit | derived; **1 y = 365.2422 d is a model assumption**. A test shows no nuclide changes colour bin if 365.25 d is used instead |
 
-`#` marks values from systematics, exactly as AME and NUBASE print them. Only NUBASE ground states (i = 0) are drawn: 3723 nuclides. 32F and 33F are marked "non-exist" in NUBASE2026 and are not drawn. Isomers are not drawn.
+`#` marks values from systematics, exactly as AME and NUBASE print them.
+
+## How to read the colours (known limits; critic EXP-0009)
+
+- **Limits and estimates are coloured like measured values.** A half-life printed as a limit or an approximation (in NUBASE2026: 11 `>`, 3 `<`, 5 `~`) gets the colour of its printed number. The 468 `#` (systematics) half-lives are coloured like measured ones unless "Colour '#' (systematics) values" is switched off; the same switch applies to estimated masses and separation energies. The qualifier and `#` are always shown in the box text and in the click-for-details panel. Whether NuDat treats these differently is not established.
+- **A value of exactly 0 is drawn grey (unknown), as on NuDat's chart.** This affects:
+  - S(n) of n;
+  - S(n) of ³⁶Na and ³⁹Na, printed by AME as `-0#`, an estimated and unbound value;
+  - S(p) of ¹H;
+  - BE/A of n and ¹H.
+
+  In mass-excess mode, ¹²C (Δ = 0) gets the bottom of the positive scale instead.
+- **The continuous-scale range comes from the selected region** (the whole chart by default), not from what is on screen as in NuDat. Colours equal NuDat's only for the same range. Only NuDat's default palette is ported.
+- **The TRIUMF overlay replaces the data colour on measured boxes:**
+  - with the overlay on, a measured box shows only its stripes, not its half-life or S(n) colour;
+  - box text colour (black or white) follows the first stripe;
+  - the overlay legend swatches are unfaded, while unmeasured boxes are faded toward white by the "Fade unmeasured" setting.
+
+  Turn the overlay off to see the data colours of measured boxes. Only NUBASE ground states (i = 0) are drawn: 3723 nuclides. 32F and 33F are marked "non-exist" in NUBASE2026 and are not drawn. Isomers are not drawn.
 
 No conversion between u and MeV is needed: the atomic mass is AME's printed value in µu.
 

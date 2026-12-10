@@ -10,8 +10,9 @@ Ported from NNDC's own JavaScript, read on 2026-12-10:
       from the minimum to the maximum value among the nuclides considered
       (NuDat: the visible ones). `logScaleFactor` returns undefined for S(n),
       S(p), S(2n) and BE/A, so those scales are linear.
-See docs/nndc-colour-scale.md for the extracted tables and the behaviours kept
-on purpose (e.g. a value of exactly 0 is drawn black, as in NuDat).
+See docs/nndc-colour-scale.md for the extracted tables. A value of exactly 0
+is drawn as unknown grey, as `getCellColor`'s `if(!value)` guard does in NuDat
+(critic EXP-0009 m1; the first port drew it black).
 
 NuDat has no mass-excess colouring; this app applies the same continuous scale
 to the mass excess (keV). That is this app's choice, not NNDC's.
@@ -111,9 +112,28 @@ class ContinuousScale:
                 rgb = tuple(t)
         return rgb
 
-    def color(self, d: float | None) -> str:
+    def color(self, d: float | None, zero: str = "unknown") -> str:
+        """Colour for value d, as drawn on the chart.
+
+        What a value of exactly 0 (or -0) gets:
+          "unknown"  NuDat's chart: Colors.js `getCellColor` returns the
+                     unknown grey via its `if(!value)` guard before `getColor`
+                     is reached. Default; also catches AME's estimated
+                     unbound S(n) "-0#" (critic EXP-0009 m1).
+          "scale"    bottom of the positive scale. This app's choice for its
+                     own mass-excess mode, where 0 (12C) is an ordinary value.
+          "black"    the raw `getColor`, which handles only d > 0 and d < 0.
+        """
         if d is None:
             return UNKNOWN
+        if d == 0:
+            if zero == "unknown":
+                return UNKNOWN
+            return _hex(SCALE_P[0]) if zero == "scale" else _hex((0, 0, 0))
+        return self.get_color(d)
+
+    def get_color(self, d: float) -> str:
+        """Line-by-line port of CellColor.getColor (0 -> black)."""
         P, N = SCALE_P, SCALE_N
         if d > 0:
             if d <= self.zmin:
@@ -133,7 +153,7 @@ class ContinuousScale:
             if d <= self.zcn[0]:
                 return _hex(N[0])
             return _hex(self._interp(N, self.zcn, d))
-        return _hex((0, 0, 0))                 # d == 0: NuDat draws black
+        return _hex((0, 0, 0))                 # d == 0 (or NaN): getColor's fall-through
 
     def legend(self, n: int = 22):
         """setColorsAndSteps: n evenly spaced values from max down to min."""
@@ -141,7 +161,7 @@ class ContinuousScale:
         out = []
         for j in range(n - 1, -1, -1):
             z = self.zmin + j * step
-            out.append((self.color(z), z))
+            out.append((self.color(z, "scale"), z))
         return out
 
 

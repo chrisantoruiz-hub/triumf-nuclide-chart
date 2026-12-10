@@ -42,11 +42,17 @@ The scale is two-sided and piecewise linear in RGB.
 
 - **Positive values** use 13 colours, evenly spaced from max(0, zmin) to zmax: (0,102,0), (0,153,0), (0,255,0), (153,255,0), (255,255,153), (255,255,51), (255,255,0), (255,204,0), (255,153,0), (255,102,0), (255,0,0), (204,0,0), (153,0,0). That runs from dark green through yellow to dark red.
 - **Negative values** use 13 colours, evenly spaced from zmin to min(0, zmax): (102,0,102), (51,0,102), (0,0,102), (0,0,153), (0,0,204), (0,0,255), (0,51,255), (0,102,255), (0,153,255), (51,204,255), (102,255,255), (153,255,255), (204,255,255). That runs from purple through blue to pale cyan.
-- **Range:** zmin and zmax are the smallest and largest values among the nuclides considered. NuDat uses the visible nuclides (`setMinMax`). This app uses the nuclides in the selected region, so the screen and the exported file match, unless the user sets the scale minimum and maximum.
+- **Range:** zmin and zmax are the smallest and largest values among the nuclides considered. NuDat uses the visible nuclides (`setMinMax`), so its colours change as you pan and zoom. This app uses the nuclides in the selected region (the whole chart by default), so the screen and the exported file match, unless the user sets the scale minimum and maximum. **A colour therefore equals NuDat's only when both use the same zmin and zmax.**
 - **Linear scale:** `logScaleFactor` tests `mode in [array]`, which in JavaScript checks array indices, so it never matches and every one of these modes is linear.
 - **Rounding:** channels are rounded with JavaScript `Math.round`, reproduced by `_jsround`.
 - **Legend:** 22 evenly spaced values from max to min, plus Unknown (`setColorsAndSteps`).
-- **Quirk kept on purpose:** a value of exactly 0 is drawn black. `getColor` handles only d > 0 and d < 0. In AME2026 this affects only S(n) of the neutron and S(p) of ¹H, both printed as 0.0.
+- **A value of exactly 0 is drawn as unknown grey,** as on NuDat's chart. `getCellColor` starts with `if(!value)` and returns the unknown grey, so NuDat never passes 0 to `getColor`. (`getColor` itself would draw 0 black, because it handles only d > 0 and d < 0; the first version of this port did that. Critic EXP-0009 m1.) In AME2026 this affects:
+  - S(n) of n;
+  - S(n) of ³⁶Na and ³⁹Na, which rct2 prints as `-0#`, an estimated and unbound value;
+  - S(p) of ¹H;
+  - BE/A of n and ¹H.
+- **Mass-excess mode (this app's own) is the exception:** ¹²C, whose Δ = 0 by the definition of u, gets the bottom of the positive scale instead of grey.
+- **What was ported:** only the default palette (`setScaleColors(0)`) and the default half-life mode. NuDat's other palettes, including its "accessible" one, were not ported.
 
 ## What is this app's choice, not NNDC's
 

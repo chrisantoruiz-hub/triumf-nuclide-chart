@@ -200,3 +200,18 @@ def test_year_length_does_not_move_any_half_life_bin(nucs):
     for n in nucs.values():
         if n.half_life_s and n.half_life_unit.endswith("y"):
             assert nc.half_life_color(n.half_life_s) == nc.half_life_color(n.half_life_s * k), (n.Z, n.N)
+
+
+def test_zero_values_drawn_as_nudat_does(nucs):
+    """A value of exactly 0 is NuDat's unknown grey (getCellColor guard), except
+    in this app's own mass-excess mode. rct2.mas26 prints S(n) of 36Na and 39Na
+    as "-0#" (estimated, unbound); S(n) of the neutron and BE/A of n and 1H are
+    0 (critic EXP-0009 m1)."""
+    from nuclide_chart import chart as ch, nndc_colors as nc
+    sn, _ = ch.colours(nucs, "sn")
+    be, _ = ch.colours(nucs, "be_per_a")
+    me, _ = ch.colours(nucs, "mass_excess")
+    for zn in [(11, 25), (11, 28), (0, 1)]:        # 36Na, 39Na, n
+        assert sn[zn] == nc.UNKNOWN, zn
+    assert be[(0, 1)] == nc.UNKNOWN and be[(1, 0)] == nc.UNKNOWN
+    assert me[(6, 6)] not in (nc.UNKNOWN, "#000000")   # 12C, Delta = 0

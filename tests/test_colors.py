@@ -42,9 +42,20 @@ NNDC_SCALE = {
 def test_continuous_scale_matches_nndc(ext):
     sc = nc.ContinuousScale(*ext)
     for v, c in NNDC_SCALE[ext]:
-        assert sc.color(v) == c, (ext, v)
+        assert sc.get_color(v) == c, (ext, v)   # cellColors.getColor, no getCellColor guard
 
 
 def test_font_color():
     assert nc.font_color("#000000") == "#ffffff"
     assert nc.font_color("#ffff10") == "#000000"
+
+
+def test_zero_follows_getcellcolor_guard():
+    """Colors.js getCellColor starts with `if(!value)` and returns the unknown
+    grey, so NuDat never sends 0 to getColor (critic EXP-0009 m1). Raw
+    getColor(0) stays black, as in the NNDC table above."""
+    sc = nc.ContinuousScale(-5000, 20000)
+    assert sc.color(0) == nc.UNKNOWN
+    assert sc.color(-0.0) == nc.UNKNOWN
+    assert sc.get_color(0) == "#000000"
+    assert sc.color(0, "scale") == "#006600"      # bottom of NNDC scaleColorsP

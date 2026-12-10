@@ -62,7 +62,10 @@ def colours(nucs: dict, mode: str, region=None, vmin=None, vmax=None,
     lo = min(vals) if vmin is None else float(vmin)
     hi = max(vals) if vmax is None else float(vmax)
     sc = nc.ContinuousScale(lo, hi)
-    out = {(n.Z, n.N): sc.color(val(n)) for n in sel}
+    # NuDat's getCellColor draws 0 as unknown. Mass excess is this app's own
+    # mode, where 0 (12C, by definition of u) is an ordinary value.
+    zero = "scale" if mode == "mass_excess" else "unknown"
+    out = {(n.Z, n.N): sc.color(val(n), zero) for n in sel}
     items = [{"color": c, "label": f"{z:.4g}"} for c, z in sc.legend()]
     items.append({"color": nc.UNKNOWN, "label": "Unknown"})
     return out, {"kind": "scale", "title": MODES[mode][1], "items": items, "min": lo, "max": hi}
