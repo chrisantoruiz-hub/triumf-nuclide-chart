@@ -178,6 +178,7 @@ nuclide,type,facility,year,reference,notes
 54V,mass,TITAN,2018,"Phys. Rev. C 98, 024310 (2018)",INSPIRE abstract
 55Ti,mass,TITAN,2018,"Phys. Rev. Lett. 120, 062503 (2018)",arXiv:1710.08537
 55V,mass,TITAN,2018,"Phys. Rev. C 98, 024310 (2018)",INSPIRE abstract
+58Ni,dragon_pg,DRAGON,2013,"Eur. Phys. J. A 49, 60 (2013)","stable beam (OLIS); DRAGON heavy-recoil test at Er = 1399 keV; doi:10.1140/epja/i2013-13060-5; not in PSD list (PI)"
 59Cr,mass,TITAN,2022,"Phys. Lett. B 833, 137288 (2022)",MR-TOF; arXiv:2204.09566
 59Cu,iris,IRIS,2021-2026,"Phys. Rev. C 104, L042801 (2021); Astrophys. J. 999, 8 (2026)","(p,alpha), solid H2 target"
 60Ga,mass,TITAN,2021,"Phys. Rev. C 104, 065803 (2021)",
