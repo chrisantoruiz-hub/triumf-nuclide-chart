@@ -178,7 +178,14 @@ def _pubs(pl, st, X, U, s):
                        f'stroke-width="{_f(0.06 * f)}"/>')
             x += 1.2 * f
         bold = ' font-weight="bold"' if it["bold"] else ""
-        out.append(f'<text x="{_f(x)}" y="{_f(y)}"{bold}>{escape(it["text"])}</text>')
+        parts, raised = [], False
+        for t, sup in it["runs"]:
+            # dy is relative, so each superscript run rises and the next run drops back
+            dy = (-1 if sup else 1) * pb.SUP_RISE * f if sup != raised else 0
+            fs = f' font-size="{_f(pb.SUP_SCALE * f)}"' if sup else ""
+            parts.append(f'<tspan{fs}{f" dy={chr(34)}{_f(dy)}{chr(34)}" if dy else ""}>{escape(t)}</tspan>')
+            raised = sup
+        out.append(f'<text x="{_f(x)}" y="{_f(y)}"{bold}>{"".join(parts)}</text>')
     out.append("</g>")
     return "".join(out)
 

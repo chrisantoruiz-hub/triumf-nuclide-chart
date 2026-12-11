@@ -165,8 +165,13 @@ function drawPubs() {
       ctx.lineWidth = Math.max(0.3, 0.06 * f); ctx.strokeStyle = st.overlay_outline_color;
       ctx.strokeRect(x, y - 0.8 * f, 0.8 * f, 0.8 * f); ctx.fillStyle = "#000"; x += 1.2 * f;
     }
-    ctx.font = `${it.bold ? "bold " : ""}${f}px ${st.font_family}`;
-    ctx.fillText(it.text, x, y);
+    // mass numbers are separate runs drawn smaller and raised (pubs.SUP_SCALE, SUP_RISE)
+    const b = it.bold ? "bold " : "";
+    for (const [t, sup] of it.runs) {
+      ctx.font = `${b}${sup ? 0.62 * f : f}px ${st.font_family}`;
+      ctx.fillText(t, x, sup ? y - 0.32 * f : y);
+      x += ctx.measureText(t).width;
+    }
   }
   ctx.restore();
 }

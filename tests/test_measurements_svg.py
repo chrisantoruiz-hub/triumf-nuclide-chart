@@ -128,11 +128,11 @@ def test_publications_legend(loaded):
         {"nuclide": "25Al", "type": "mass", "facility": "TITAN", "year": "2020", "reference": "Ref A (2020); Ref B (2019)", "notes": ""},
         {"nuclide": "21Na", "type": "dragon_pg", "facility": "DRAGON", "year": "2004", "reference": "X &amp; Y (2004)", "notes": ""},
     ]
-    assert pubs.beam_label("26Al") == "²⁶Al"
-    g = dict(pubs.entries(rows, sym, ms.TYPE_KEYS))
+    assert pubs.runs(pubs.beam_label("26Al")) == [["26", True], ["Al", False]]
+    g = {k: [pubs.plain(e) for e in v] for k, v in pubs.entries(rows, sym, ms.TYPE_KEYS)}
     assert list(g) == ["mass", "dragon_pg"]
-    assert g["mass"] == ["²⁵Al  (TITAN) Ref B (2019)", "²⁵Al, ²⁶Al  (TITAN) Ref A (2020)"]   # by year; beams by Z, A
-    assert g["dragon_pg"] == ["²¹Na  (DRAGON) X & Y (2004)"]                              # entity decoded, not split
+    assert g["mass"] == ["25Al  (TITAN) Ref B (2019)", "25Al, 26Al  (TITAN) Ref A (2020)"]   # by year; beams by Z, A
+    assert g["dragon_pg"] == ["21Na  (DRAGON) X & Y (2004)"]                              # entity decoded, not split
     assert list(dict(pubs.entries(rows, sym, ["dragon_pg"]))) == ["dragon_pg"]
     L = pubs.layout(nucs, rows)
     texts = [i["text"] for i in L["items"]]
@@ -142,7 +142,17 @@ def test_publications_legend(loaded):
         assert (int(it["u"]), int(it["x"])) not in nucs
     text = svg.render(nucs, "halflife", {"show_pubs": True}, None, ms.stripes(rows, sym), provenance=prov, rows=rows)
     root = ET.fromstring(text)
-    assert "Ref B (2019)" in "".join(root.find(f".//{NS}g[@id='publications']").itertext())
+    pg = root.find(f".//{NS}g[@id='publications']")
+    assert "Ref B (2019)" in "".join(pg.itertext())
+    # mass numbers are smaller, raised tspans; the symbol drops back to the baseline
+    t = next(t for t in pg.iter(f"{NS}text") if "".join(t.itertext()).startswith("25Al  "))
+    sp = t.findall(f"{NS}tspan")
+    f = float(pg.get("font-size"))
+    assert sp[0].text == "25" and float(sp[0].get("font-size")) == round(0.62 * f, 3)
+    rise = 0.32 * f
+    assert float(sp[0].get("dy")) == pytest.approx(-rise, abs=1e-3)
+    assert sp[1].text.startswith("Al  ") and sp[1].get("font-size") is None
+    assert float(sp[1].get("dy")) == pytest.approx(rise, abs=1e-3)
     off = svg.render(nucs, "halflife", {}, None, ms.stripes(rows, sym), provenance=prov, rows=rows)
     assert "id=\"publications\"" not in off
 

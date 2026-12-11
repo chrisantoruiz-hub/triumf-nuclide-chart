@@ -22,16 +22,40 @@ CHAR_W = 0.55          # average Helvetica character width, in em (estimate)
 COL_CHARS = 64         # characters per column before wrapping
 LINE_H = 1.25          # line spacing, in em
 _YEAR_RE = re.compile(r"\((\d{4})\)\s*$")
-_SUP = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
+# Mass numbers are drawn as raised, smaller text (as in the box labels), not as
+# Unicode superscript digits: ¹²³ and ⁰⁴-⁹ come from different Unicode blocks and
+# fonts draw them at different sizes. Entry text marks them SUP_ON ... SUP_OFF.
+SUP_ON, SUP_OFF = "\x02", "\x03"
+SUP_SCALE, SUP_RISE = 0.62, 0.32       # size and rise, fractions of the font size
 
 
 def beam_label(nuclide: str) -> str:
-    """'26Al' -> '²⁶Al' (mass number as Unicode superscript digits)."""
+    """'26Al' -> mass number marked as superscript, then the symbol."""
     s = nuclide.strip()
     i = 0
     while i < len(s) and s[i].isdigit():
         i += 1
-    return s[:i].translate(_SUP) + s[i:]
+    return (SUP_ON + s[:i] + SUP_OFF if i else "") + s[i:]
+
+
+def plain(text: str) -> str:
+    """Entry text without superscript marks ('26Al')."""
+    return text.replace(SUP_ON, "").replace(SUP_OFF, "")
+
+
+def runs(text: str) -> list:
+    """[[text, is_superscript], ...] for drawing."""
+    out, sup, cur = [], False, ""
+    for ch_ in text:
+        if ch_ in (SUP_ON, SUP_OFF):
+            if cur:
+                out.append([cur, sup])
+            cur, sup = "", ch_ == SUP_ON
+        else:
+            cur += ch_
+    if cur:
+        out.append([cur, sup])
+    return out
 
 
 def split_refs(reference: str) -> list[str]:
@@ -148,7 +172,8 @@ def layout(nucs: dict, rows: list[dict], region=None, enabled=None, font: float 
                 continue
             u -= lh
             if text:
-                items.append({"x": round(x, 4), "u": round(u, 4), "text": text, "bold": bold, "swatch": sw})
+                items.append({"x": round(x, 4), "u": round(u, 4), "text": plain(text), "runs": runs(text),
+                              "bold": bold, "swatch": sw})
             placed += 1
             i += 1
         xmax = x + col_w
