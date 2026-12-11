@@ -32,8 +32,12 @@ DEFAULT_STYLE = {
     "overlay_outline_color": "#000000",
     "overlay_colors": {k: c for k, _, c in ms.TYPES},
     "overlay_types": list(ms.TYPE_KEYS),   # study types drawn as stripes (and listed)
+    "show_shells": True,       # double lines along the magic-number rows and columns
+    "shell_width": 0.08,       # their line width, fraction of the box edge
+    "shell_color": "#000000",
     "show_pubs": False,        # publications legend in the chart's empty space
-    "pubs_font": 0.6,          # its text height, fraction of the box edge
+    "pubs_font": 0.6,          # its text height, fraction of the box edge (when not fitted)
+    "pubs_fit": True,          # largest text that fits the chart's two empty triangles
     "show_branding": True,     # logo top left, tagline bottom right (if branding/*.png exist)
     "logo_width": 24.0,        # in boxes
     "tagline_width": 14.0,     # in boxes
@@ -129,6 +133,14 @@ def render(nucs: dict, mode: str, style: dict | None = None, region: dict | None
         if st["detail"] >= 1:
             texts.append(_box_text(n, x, y, s, st, nc.font_color(fill_for_text)))
     out.append("</g>")
+    if deco["shells"]:
+        out.append(f'<g id="shells" stroke="{st["shell_color"]}" stroke-width="{_f(st["shell_width"] * s)}" '
+                   f'stroke-linecap="square">')
+        for L in deco["shells"]:
+            out.append(f'<line data-magic="{L["kind"]}={L["magic"]}" x1="{_f((L["x0"] - nmin + ax) * s)}" '
+                       f'y1="{_f(title_h + (zmax + 1.5 - L["u0"]) * s)}" x2="{_f((L["x1"] - nmin + ax) * s)}" '
+                       f'y2="{_f(title_h + (zmax + 1.5 - L["u1"]) * s)}"/>')
+        out.append("</g>")
     out.append('<g id="labels" text-anchor="middle">')
     out.extend(texts)
     out.append("</g>")

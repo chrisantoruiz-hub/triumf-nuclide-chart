@@ -54,10 +54,3 @@ def layout(bounds: tuple, st: dict, imgs: dict, right_edge: float | None = None)
         out.append({"name": "tagline", "x": r - w, "u": zmin + h, "w": w, "h": h})
     return out
 
-
-def logo_bottom(items: list[dict]) -> float | None:
-    """u of the logo's lower edge (the publications legend starts below it)."""
-    for it in items:
-        if it["name"] == "logo":
-            return it["u"] - it["h"]
-    return None

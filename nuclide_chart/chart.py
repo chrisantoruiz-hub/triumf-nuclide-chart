@@ -17,6 +17,35 @@ MODES = {
 }
 
 
+# Spherical shell closures ("magic numbers"), the conventional set drawn on
+# nuclide charts. Model/convention (shell model with spin-orbit coupling: M.G.
+# Mayer, Phys. Rev. 75, 1969 (1949); O. Haxel, J.H.D. Jensen, H.E. Suess,
+# Phys. Rev. 75, 1766 (1949)); they weaken or move far from stability.
+MAGIC = (2, 8, 20, 28, 50, 82, 126)
+
+
+def shell_lines(sel) -> list[dict]:
+    """Double lines along magic rows and columns of the drawn nuclides, in chart
+    units (x in N, u in Z to the box top): each magic-Z row gets lines on its lower
+    and upper edge across its N range, each magic-N column on its left and right
+    edge across its Z range."""
+    rows, cols = {}, {}
+    for n in sel:
+        lo, hi = rows.get(n.Z, (10**6, -1))
+        rows[n.Z] = (min(lo, n.N), max(hi, n.N))
+        lo, hi = cols.get(n.N, (10**6, -1))
+        cols[n.N] = (min(lo, n.Z), max(hi, n.Z))
+    out = []
+    for m in MAGIC:
+        if m in rows:
+            n0, n1 = rows[m]
+            out += [{"kind": "Z", "magic": m, "x0": n0, "u0": u, "x1": n1 + 1, "u1": u} for u in (m, m + 1)]
+        if m in cols:
+            z0, z1 = cols[m]
+            out += [{"kind": "N", "magic": m, "x0": x, "u0": z0, "x1": x, "u1": z1 + 1} for x in (m, m + 1)]
+    return out
+
+
 def value(nuc, mode):
     attr = MODES[mode][2]
     return None if attr is None else getattr(nuc, attr)

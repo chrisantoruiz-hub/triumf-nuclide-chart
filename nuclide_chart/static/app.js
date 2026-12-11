@@ -37,7 +37,7 @@ async function init() {
   $("legendOn").checked = S.style.show_legend; $("title").value = S.style.title || "";
   await loadMeasurements();
   await recolor();
-  loadBrandImages(); $("brandOn").checked = S.style.show_branding;
+  loadBrandImages(); $("brandOn").checked = S.style.show_branding; $("pubsFit").checked = S.style.pubs_fit; $("shellsOn").checked = S.style.show_shells;
   await setPubs(S.style.show_pubs);
   resize(); fit();
   wire();
@@ -65,7 +65,8 @@ const STYLE_CTL = [
   ["axis_font", "Axis font", 0.1, 0.9, 0.01],
   ["overlay_fade", "Fade unmeasured", 0, 0.9, 0.05],
   ["overlay_outline", "Measured outline", 0, 0.2, 0.005],
-  ["pubs_font", "Publications font", 0.1, 1.2, 0.01],
+  ["pubs_font", "Publications font (not fitted)", 0.1, 2, 0.01],
+  ["shell_width", "Closed-shell lines", 0.01, 0.3, 0.01],
   ["logo_width", "Logo width (boxes)", 0, 80, 1],
   ["tagline_width", "Tagline width (boxes)", 0, 60, 1],
   ["max_decay_lines", "Decay lines", 0, 8, 1],
@@ -86,7 +87,7 @@ function buildStyle() {
     };
     box.appendChild(d);
   }
-  for (const [k, label] of [["line_color", "Line colour"], ["overlay_outline_color", "Outline colour"]]) {
+  for (const [k, label] of [["line_color", "Line colour"], ["overlay_outline_color", "Outline colour"], ["shell_color", "Closed-shell colour"]]) {
     const d = document.createElement("div"); d.className = "ctl";
     d.innerHTML = `<label>${label}</label><input type="color"><span></span>`;
     const inp = d.querySelector("input"); inp.value = S.style[k];
@@ -131,8 +132,12 @@ function enabledTypes() { return new Set(S.style.overlay ? S.style.overlay_types
 async function loadDeco() {
   const q = regionQuery(), st = S.style;
   q.set("style", JSON.stringify({ overlay: st.overlay, overlay_types: st.overlay_types, show_pubs: st.show_pubs,
-    pubs_font: st.pubs_font, show_branding: st.show_branding, logo_width: st.logo_width, tagline_width: st.tagline_width }));
+    pubs_font: st.pubs_font, pubs_fit: st.pubs_fit, show_shells: st.show_shells, show_branding: st.show_branding, logo_width: st.logo_width, tagline_width: st.tagline_width }));
   S.deco = await api("/api/layout?" + q);
+  const P = S.deco.pubs;
+  $("pubsInfo").textContent = !P ? "" :
+    `Text height ${P.font.toFixed(2)} of a box${st.pubs_fit && !P.spilled ? " (fitted)" : ""}` +
+    (P.spilled ? "; it does not fit the empty space, so some columns go right of the chart." : ".");
 }
 async function setPubs(on) {
   S.style.show_pubs = !!on; $("pubsBtn").setAttribute("aria-pressed", S.style.show_pubs); saveStyle();
@@ -142,6 +147,15 @@ function loadBrandImages() {
   for (const k of Object.keys(S.meta.branding || {})) {
     const img = new Image(); img.onload = () => draw(); img.src = `/brand/${k}.png`; S.imgs[k] = img;
   }
+}
+function drawShells() {
+  const { scale: s, ox, oy } = S.view, st = S.style;
+  const L = (S.deco && S.deco.shells) || [];
+  if (!L.length) return;
+  ctx.save(); ctx.strokeStyle = st.shell_color; ctx.lineWidth = Math.max(1, st.shell_width * s); ctx.lineCap = "square";
+  ctx.beginPath();
+  for (const l of L) { ctx.moveTo(ox + l.x0 * s, oy - l.u0 * s); ctx.lineTo(ox + l.x1 * s, oy - l.u1 * s); }
+  ctx.stroke(); ctx.restore();
 }
 function drawBrand() {
   const { scale: s, ox, oy } = S.view;
@@ -315,7 +329,7 @@ function draw() {
     ctx.strokeRect(selv[1], selv[2], s, s); ctx.restore();
   }
   if (s >= 6) drawAxes(vis, s);
-  drawPubs(); drawBrand();
+  drawShells(); drawPubs(); drawBrand();
 }
 
 function drawAxes(vis, s) {
@@ -417,6 +431,8 @@ function wire() {
   $("fit").onclick = fit;
   $("overlay").onchange = () => setOverlayTypes($("overlay").checked ? S.meta.types.map(t => t.key) : []);
   $("pubsBtn").onclick = () => setPubs(!S.style.show_pubs);
+  $("shellsOn").onchange = async () => { S.style.show_shells = $("shellsOn").checked; saveStyle(); await loadDeco(); draw(); };
+  $("pubsFit").onchange = async () => { S.style.pubs_fit = $("pubsFit").checked; saveStyle(); await loadDeco(); draw(); };
   $("brandOn").onchange = async () => { S.style.show_branding = $("brandOn").checked; saveStyle(); await loadDeco(); draw(); };
   for (const k of ["zmin", "zmax", "nmin", "nmax", "vmin", "vmax"]) $(k).onchange = async () => {
     await recolor(); if (k[0] !== "v") { await loadDeco(); fit(); }

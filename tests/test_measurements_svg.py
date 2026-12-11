@@ -179,3 +179,48 @@ def test_branding_placement(loaded, tmp_path):
     assert root.find(f".//{NS}image") is not None
     plain = ET.fromstring(svg.render(nucs, "halflife", {}, region, {}, provenance=prov))
     assert plain.find(f".//{NS}image") is None
+
+
+def test_closed_shells(loaded):
+    from nuclide_chart import chart as ch
+    nucs, prov, sym = loaded
+    sel = list(nucs.values())
+    L = ch.shell_lines(sel)
+    # each magic number present as a row and/or column gives two lines
+    z50 = [l for l in L if l["kind"] == "Z" and l["magic"] == 50]
+    row = [n.N for n in sel if n.Z == 50]
+    assert sorted(l["u0"] for l in z50) == [50, 51]
+    assert all(l["x0"] == min(row) and l["x1"] == max(row) + 1 for l in z50)
+    n126 = [l for l in L if l["kind"] == "N" and l["magic"] == 126]
+    col = [n.Z for n in sel if n.N == 126]
+    assert sorted(l["x0"] for l in n126) == [126, 127]
+    assert all(l["u0"] == min(col) and l["u1"] == max(col) + 1 for l in n126)
+    assert not [l for l in L if l["kind"] == "Z" and l["magic"] == 126]   # no Z = 126 nuclides
+    region = {"zmin": 45, "zmax": 55, "nmin": 60, "nmax": 85}
+    root = ET.fromstring(svg.render(nucs, "halflife", {}, region, {}, provenance=prov))
+    mags = {l.get("data-magic") for l in root.find(f".//{NS}g[@id='shells']")}
+    assert mags == {"Z=50", "N=82"}
+    off = svg.render(nucs, "halflife", {"show_shells": False}, region, {}, provenance=prov)
+    assert 'id="shells"' not in off
+
+
+def test_publications_fill_both_empty_triangles(loaded):
+    from nuclide_chart import pubs
+    nucs, prov, sym = loaded
+    from pathlib import Path
+    rows = ms.validate(ms.read(Path(__file__).parent.parent / "data" / "triumf_measurements.csv"), sym, set(nucs))
+    fixed = pubs.layout(nucs, rows, font=0.6)
+    fitted = pubs.layout(nucs, rows, fit=True)
+    assert not fitted["spilled"] and fitted["font"] > fixed["font"]
+    assert len({i["text"] for i in fitted["items"]}) > 0
+    # some columns sit below the neutron drip line (low Z, large N)
+    assert any(i["u"] < 30 and i["x"] > 30 for i in fitted["items"])
+    # estimated text extents never cover a nuclide box (the layout's own width estimate)
+    f = fitted["font"]
+    for it in fitted["items"]:
+        x0, x1 = it["x"], it["x"] + len(it["text"]) * pubs.CHAR_W * f + (1.2 * f if it["swatch"] else 0)
+        u0, u1 = it["u"] - 0.25 * f, it["u"] + 0.8 * f
+        for Z in range(int(u0), int(u1) + 1):
+            for N in range(int(x0), int(x1) + 1):
+                if (Z, N) in nucs:
+                    assert not (N < x1 and N + 1 > x0 and Z < u1 and Z + 1 > u0), (it["text"], Z, N)

@@ -24,6 +24,7 @@
     <section>
       <h3 id="legendTitle">Legend</h3>
       <div id="legend"></div>
+      <label><input type="checkbox" id="shellsOn" checked> Closed shells (magic numbers 2, 8, 20, 28, 50, 82, 126)</label>
     </section>
     <section>
       <h3>Selected nuclide</h3>
@@ -35,6 +36,8 @@
       <div id="typeColors"></div>
       <div class="small">Tick a type to draw its stripes; stripes replace the data colour on measured boxes; swatches show unfaded colours.</div>
       <button id="pubsBtn" aria-pressed="false" title="List the publications by study type in the empty space of the chart">Publications legend</button>
+      <label><input type="checkbox" id="pubsFit" checked> Fit text to the empty space</label>
+      <div class="small" id="pubsInfo"></div>
       <div class="small" id="measFile"></div>
     </section>
     <details>
