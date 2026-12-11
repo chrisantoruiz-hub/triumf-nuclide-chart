@@ -7,6 +7,9 @@ Part of the lab suite. The lab charter's scientific-integrity rules apply: `../l
 ## Run
 
 ```bash
+git clone https://github.com/chrisantoruiz-hub/triumf-nuclide-chart.git
+cd triumf-nuclide-chart
+# get the three data files first (next section), then:
 python3 -m nuclide_chart                 # opens http://127.0.0.1:8767/
 python3 -m nuclide_chart --no-browser --port 8767 --measurements data/triumf_measurements.csv
 ```
@@ -39,10 +42,25 @@ Please cite the evaluations when you use the chart:
 
 - **Colour by** half-life, BE/A, mass excess, S(p), S(n) or S(2n), using NNDC NuDat 3 colours. They are ported from NNDC's own `Colors.js` and checked against its output: see `docs/nndc-colour-scale.md`.
 - **Zoom and box detail:** scroll to zoom and drag to pan. At about 22 px per box the nuclide label appears. At about 90 px the box adds J^π, half-life (or "Stable" with abundance), decay modes with branchings, and atomic mass in u. Click a box for every value with its uncertainty.
-- **TRIUMF overlay:** "TRIUMF measurements…" opens a table dialog with one row per study. A nuclide with one study type is filled in that colour. Several types split the box into horizontal stripes in a fixed order: mass, decay (incl. TRINAT and GRIFFIN), DRAGON (p,γ), DRAGON (α,γ), (d,p)/transfer at TIGRESS/EMMA, and IRIS. Unmeasured boxes fade toward white so the overlay stands out.
-- **Persistence:** the measurement list is kept in `data/triumf_measurements.csv` with columns `nuclide,type,facility,year,reference,notes`. Rows are sorted on save to keep git diffs small, and lines starting with `#` are ignored. Type keys are `mass`, `decay`, `dragon_pg`, `dragon_ag`, `transfer` and `iris`.
-- **Style:** box line width and colour, label, detail and axis font sizes (as fractions of the box), fade, outline width and colour, number of decay lines, mass decimals, and overlay colours. Settings are saved in the browser.
-- **Region and scale:** set Z/N limits and, optionally, a fixed scale minimum and maximum. You can also hide '#' (systematics) values.
+- **TRIUMF overlay:** a nuclide with one study type is filled in that colour. Several types split the box into horizontal stripes in a fixed order:
+  1. mass measurement;
+  2. decay (incl. TRINAT and GRIFFIN);
+  3. DRAGON proton capture;
+  4. DRAGON alpha capture;
+  5. (d,p)/transfer at TIGRESS/EMMA;
+  6. IRIS reaction;
+  7. Coulomb excitation at TIGRESS;
+  8. in-beam spectroscopy and lifetimes (fusion-evaporation, DSAM, TIP);
+  9. laser spectroscopy and atom traps;
+  10. elastic/inelastic scattering;
+  11. other reactions (TUDA, EMMA, DRAGON heavy-ion).
+
+  Each type has its own checkbox, and "Overlay all" switches every type on or off. A nuclide whose types are all switched off is drawn as unmeasured. Unmeasured boxes fade toward white so the overlay stands out. "TRIUMF measurements…" opens a table dialog with one row per study.
+- **Publications legend:** the "Publications legend" button lists the publications behind the overlay in the empty space above the drip line, grouped by study type, one line per paper with its beam isotopes, e.g. "²⁴Ne, ²⁵Ne, ²⁶Ne (TITAN) Nucl. Phys. A 1033, 122636 (2023)". It lists only the types switched on and only nuclides in the selected region. If the empty space runs out, the remaining columns go to the right of the chart. The text size is the "Publications font" style setting. The legend is included in SVG and PNG exports.
+- **Logo and tagline (optional):** if `branding/logo.png` and `branding/tagline.png` exist, the logo is drawn at the top left of the chart and the tagline at the bottom right, on screen and in exports. They can be switched off under Export and resized under Style. The `branding/` folder is not in git, so a fresh clone draws neither. In an SVG export these two images are embedded PNGs; everything else stays vector.
+- **Persistence:** the measurement list is kept in `data/triumf_measurements.csv` with columns `nuclide,type,facility,year,reference,notes`. The `nuclide` is the beam isotope, and `reference` may hold several papers separated by "; ". Rows are sorted on save to keep git diffs small, and lines starting with `#` are ignored. Type keys are `mass`, `decay`, `dragon_pg`, `dragon_ag`, `transfer`, `iris`, `coulex`, `inbeam`, `laser`, `scattering` and `reaction`.
+- **Style** (collapsed by default): box line width and colour, label, detail and axis font sizes (as fractions of the box), fade, outline width and colour, number of decay lines, mass decimals, publications font, logo and tagline widths, and overlay colours. Settings are saved in the browser.
+- **Region and scale** (collapsed by default): set Z/N limits and, optionally, a fixed scale minimum and maximum. You can also hide '#' (systematics) values.
 - **Export:**
   - **SVG** is true vector: one `<rect>` per box and real `<text>`, sized in mm from the "box size" setting. A full chart at 25 mm per box is 4.5 m × 3.1 m and about 2 MB. Data hashes, app commit and options are embedded in `<metadata>`.
   - **PNG** is rendered at a chosen dpi in the browser, up to the browser's canvas limit of about 16k px per side.
@@ -98,11 +116,11 @@ Expected values come from outside the code (charter rule 10):
   - S(n) and S(p) recomputed from `mass.mas26` agree with `rct2.mas26` within print rounding (5007 pairs);
   - the atomic-mass column equals A·u + Δ.
 - `tests/test_colors.py`: the colour port against outputs of NNDC's own JavaScript.
-- `tests/test_measurements_svg.py`: CSV round trip, stripe order, and that the SVG is vector with equal horizontal stripes.
+- `tests/test_measurements_svg.py`: CSV round trip, stripe order, and that the SVG is vector with equal horizontal stripes. It also covers the study-type table, filtering by switched-on types, the publications legend (grouping, ordering, and placement in empty space), and where the logo and tagline go.
 
 ## Layout
 
-`nuclide_chart/data.py` parsers · `nndc_colors.py` NNDC scales · `chart.py` modes and box text · `measurements.py` CSV store · `svg.py` vector renderer · `server.py` HTTP API · `static/` canvas UI · `docs/` notes.
+`nuclide_chart/data.py` parsers · `nndc_colors.py` NNDC scales · `chart.py` modes and box text · `measurements.py` CSV store · `pubs.py` publications legend layout · `branding.py` logo and tagline · `svg.py` vector renderer · `server.py` HTTP API · `static/` canvas UI · `docs/` notes.
 
 ## License
 
