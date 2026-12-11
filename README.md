@@ -103,3 +103,7 @@ Expected values come from outside the code (charter rule 10):
 ## Layout
 
 `nuclide_chart/data.py` parsers · `nndc_colors.py` NNDC scales · `chart.py` modes and box text · `measurements.py` CSV store · `svg.py` vector renderer · `server.py` HTTP API · `static/` canvas UI · `docs/` notes.
+
+## License
+
+The code is released under the MIT License (see `LICENSE`). The license covers this repository only. The AME2026 and NUBASE2026 evaluation files are not included; get them from the Atomic Mass Data Center and cite them as described above. The NuDat 3 colour scales are reproduced from NNDC's published JavaScript, with the source given in `docs/nndc-colour-scale.md`.
