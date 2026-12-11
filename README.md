@@ -44,22 +44,21 @@ Please cite the evaluations when you use the chart:
 - **Zoom and box detail:** scroll to zoom and drag to pan. At about 22 px per box the nuclide label appears. At about 90 px the box adds J^π, half-life (or "Stable" with abundance), decay modes with branchings, and atomic mass in u. Click a box for every value with its uncertainty.
 - **TRIUMF overlay:** a nuclide with one study type is filled in that colour. Several types split the box into horizontal stripes in a fixed order:
   1. mass measurement;
-  2. decay (incl. TRINAT and GRIFFIN);
-  3. DRAGON proton capture;
-  4. DRAGON alpha capture;
-  5. (d,p)/transfer at TIGRESS/EMMA;
-  6. IRIS reaction;
-  7. Coulomb excitation at TIGRESS;
+  2. decay spectroscopy;
+  3. DRAGON proton radiative capture;
+  4. DRAGON alpha radiative capture;
+  5. nucleon transfer at TIGRESS or EMMA;
+  6. IRIS scattering or transfer;
+  7. Coulomb excitation;
   8. in-beam spectroscopy and lifetimes (fusion-evaporation, DSAM, TIP);
-  9. laser spectroscopy and atom traps;
-  10. elastic/inelastic scattering;
-  11. other reactions (TUDA, EMMA, DRAGON heavy-ion).
+  9. laser spectroscopy or atom traps (incl. TRINAT and the Fr trapping facility);
+  10. elastic/inelastic scattering or reactions (incl. TUDA, EMMA and DRAGON heavy-ion).
 
   Each type has its own checkbox, and "Overlay all" switches every type on or off. A nuclide whose types are all switched off is drawn as unmeasured. Unmeasured boxes fade toward white so the overlay stands out. "TRIUMF measurements…" opens a table dialog with one row per study.
 - **Publications legend:** the "Publications legend" button lists the publications behind the overlay in the chart's two empty triangles: above the proton drip line (top left) first, then below the neutron drip line (bottom right). They are grouped by study type, one line per paper with its beam isotopes, e.g. "²⁴Ne, ²⁵Ne, ²⁶Ne (TITAN) Nucl. Phys. A 1033, 122636 (2023)". It lists only the types switched on and only nuclides in the selected region. With "Fit text to the empty space" (on by default) the text is the largest size at which everything fits; for the full chart that is about 0.9 of a box, or about 17 pt on A0 landscape. With it off, or when the region leaves too little room, the "Publications font" style setting is used and columns that do not fit go to the right of the chart. Text widths are estimated (no font metrics in the standard library); in Helvetica the longest line uses about 90% of its column. The legend is included in SVG and PNG exports.
 - **Closed shells:** double lines along the rows Z = 2, 8, 20, 28, 50, 82 and the columns N = 2, 8, 20, 28, 50, 82, 126 (the conventional spherical magic numbers), on screen and in exports. A checkbox under the colour legend turns them off; line width and colour are style settings.
 - **Logo and tagline (optional):** if `branding/logo.png` and `branding/tagline.png` exist, the logo is drawn at the top left of the chart and the tagline at the bottom right, on screen and in exports. They can be switched off under Export and resized under Style. The `branding/` folder is not in git, so a fresh clone draws neither. In an SVG export these two images are embedded PNGs; everything else stays vector.
-- **Persistence:** the measurement list is kept in `data/triumf_measurements.csv` with columns `nuclide,type,facility,year,reference,notes`. The `nuclide` is the beam isotope, and `reference` may hold several papers separated by "; ". Rows are sorted on save to keep git diffs small, and lines starting with `#` are ignored. Type keys are `mass`, `decay`, `dragon_pg`, `dragon_ag`, `transfer`, `iris`, `coulex`, `inbeam`, `laser`, `scattering` and `reaction`.
+- **Persistence:** the measurement list is kept in `data/triumf_measurements.csv` with columns `nuclide,type,facility,year,reference,notes`. The `nuclide` is the beam isotope, and `reference` may hold several papers separated by "; ". Rows are sorted on save to keep git diffs small, and lines starting with `#` are ignored. Type keys are `mass`, `decay`, `dragon_pg`, `dragon_ag`, `transfer`, `iris`, `coulex`, `inbeam`, `laser` and `scattering`.
 - **Style** (collapsed by default): box line width and colour, label, detail and axis font sizes (as fractions of the box), fade, outline width and colour, number of decay lines, mass decimals, publications font, closed-shell line width and colour, logo and tagline widths, and overlay colours. Settings are saved in the browser.
 - **Region and scale** (collapsed by default): set Z/N limits and, optionally, a fixed scale minimum and maximum. You can also hide '#' (systematics) values.
 - **Export:**

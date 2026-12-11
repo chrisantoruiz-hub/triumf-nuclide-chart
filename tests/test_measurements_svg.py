@@ -101,8 +101,10 @@ def test_types_table(loaded):
     assert all(re.fullmatch(r"#[0-9A-F]{6}", c) for c in colors)
     assert keys[:6] == ["mass", "decay", "dragon_pg", "dragon_ag", "transfer", "iris"]
     assert colors[:6] == ["#D55E00", "#0072B2", "#CC79A7", "#E69F00", "#009E73", "#56B4E9"]
-    rows = [{"nuclide": "80Sr", "type": k} for k in ("coulex", "inbeam", "laser", "scattering", "reaction")]
-    assert len(ms.validate(rows, sym, set(nucs))) == 5
+    rows = [{"nuclide": "80Sr", "type": k} for k in ("coulex", "inbeam", "laser", "scattering")]
+    assert len(ms.validate(rows, sym, set(nucs))) == 4
+    with pytest.raises(ValueError):       # "reaction" was merged into "scattering"
+        ms.validate([{"nuclide": "80Sr", "type": "reaction"}], sym, set(nucs))
 
 
 def test_type_toggles_filter_stripes_and_legend(loaded):
@@ -115,7 +117,7 @@ def test_type_toggles_filter_stripes_and_legend(loaded):
     assert [r.get("fill") for r in g.findall(f"{NS}rect") if r.get("fill") != "none"] == ["#CC79A7"]
     assert root.find(f".//{NS}g[@id='n21_11']") is None     # its only type is off: plain box
     leg = "".join(root.find(f".//{NS}g[@id='legend']").itertext())
-    assert "DRAGON proton capture" in leg and "Mass measurement" not in leg
+    assert "DRAGON proton radiative capture" in leg and "Mass measurement" not in leg
     none = svg.render(nucs, "halflife", {"overlay_types": []}, region, stripes, provenance=prov)
     assert "Measured at TRIUMF" not in none
 
