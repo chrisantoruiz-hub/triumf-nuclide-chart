@@ -10,7 +10,6 @@ no font metrics; columns are wrapped to a character count, not measured.
 """
 from __future__ import annotations
 
-import html
 import re
 import textwrap
 
@@ -61,11 +60,7 @@ def runs(text: str) -> list:
     return out
 
 
-def split_refs(reference: str) -> list[str]:
-    """A row's reference field holds one or more papers joined by '; '. HTML
-    entities left over from imports (e.g. '&amp;') are decoded first so they do
-    not split a citation."""
-    return [p.strip() for p in html.unescape(reference).split("; ") if p.strip()]
+split_refs = ms.split_refs
 
 
 def _year(ref: str, fallback: str) -> str:
@@ -258,6 +253,8 @@ def decorations(nucs: dict, rows: list[dict], region, st: dict, imgs: dict | Non
     if not sel:
         return {"pubs": None, "brand": [], "shells": []}
     shells = ch.shell_lines(sel) if st.get("show_shells", True) else []
+    if st.get("refereed_only"):
+        rows = ms.refereed_rows(rows)
     bounds = (min(n.Z for n in sel), max(n.Z for n in sel), min(n.N for n in sel), max(n.N for n in sel))
     imgs = (br.available() if imgs is None else imgs) if st.get("show_branding", True) else {}
     brand = br.layout(bounds, st, imgs)

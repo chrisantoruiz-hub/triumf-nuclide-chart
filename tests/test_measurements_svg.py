@@ -226,3 +226,27 @@ def test_publications_fill_both_empty_triangles(loaded):
             for N in range(int(x0), int(x1) + 1):
                 if (Z, N) in nucs:
                     assert not (N < x1 and N + 1 > x0 and Z < u1 and Z + 1 > u0), (it["text"], Z, N)
+
+
+def test_refereed_only(loaded):
+    nucs, prov, sym = loaded
+    assert ms.is_refereed("Phys. Rev. C 85, 024317 (2012)")
+    assert not ms.is_refereed("EPJ Web Conf. 66, 02030 (2014)")
+    assert not ms.is_refereed("APS DNP abstract 27, GD.002 (2004)")
+    assert not ms.is_refereed("J. Phys. Conf. Ser. 312, 072006 (2011)")
+    assert ms.is_refereed("J. Phys. B 44, 215004 (2011)")
+    rows = [
+        {"nuclide": "26Al", "type": "mass", "facility": "TITAN", "year": "2020",
+         "reference": "EPJ Web Conf. 1, 1 (2019); Phys. Rev. C 2, 2 (2020)", "notes": ""},
+        {"nuclide": "21Na", "type": "decay", "facility": "GRIFFIN", "year": "2004",
+         "reference": "APS DNP abstract 27, GD.002 (2004)", "notes": ""},
+    ]
+    rr = ms.refereed_rows(rows)
+    assert [r["nuclide"] for r in rr] == ["26Al"] and rr[0]["reference"] == "Phys. Rev. C 2, 2 (2020)"
+    region = {"zmin": 8, "zmax": 14, "nmin": 8, "nmax": 16}
+    st = ms.stripes(rows, sym)
+    on = ET.fromstring(svg.render(nucs, "halflife", {"refereed_only": True}, region, st, provenance=prov, rows=rows))
+    assert on.find(f".//{NS}g[@id='n26_13']") is not None      # keeps its journal paper
+    assert on.find(f".//{NS}g[@id='n21_11']") is None          # abstract only: no stripe
+    off = ET.fromstring(svg.render(nucs, "halflife", {}, region, st, provenance=prov, rows=rows))
+    assert off.find(f".//{NS}g[@id='n21_11']") is not None

@@ -35,6 +35,7 @@ DEFAULT_STYLE = {
     "show_shells": True,       # double lines along the magic-number rows and columns
     "shell_width": 0.08,       # their line width, fraction of the box edge
     "shell_color": "#000000",
+    "refereed_only": False,    # only studies (and papers) in refereed journals
     "show_pubs": False,        # publications legend in the chart's empty space
     "pubs_font": 0.6,          # its text height, fraction of the box edge (when not fitted)
     "pubs_fit": True,          # largest text that fits the chart's two empty triangles
@@ -67,6 +68,9 @@ def render(nucs: dict, mode: str, style: dict | None = None, region: dict | None
     st = {**DEFAULT_STYLE, **(style or {})}
     st["overlay_colors"] = {**DEFAULT_STYLE["overlay_colors"], **(st.get("overlay_colors") or {})}
     enabled = enabled_types(st)
+    if st["refereed_only"] and rows is not None:
+        rows = ms.refereed_rows(rows)
+        stripes = ms.stripes(rows, {n.el: n.Z for n in nucs.values() if n.Z > 0})
     stripes = filter_stripes(stripes or {}, enabled)
     sel = [n for n in nucs.values() if ch.in_region(n, region)]
     if not sel:

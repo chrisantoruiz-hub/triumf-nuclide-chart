@@ -12,6 +12,7 @@ Several rows may name the same nuclide; each distinct type becomes one stripe.
 from __future__ import annotations
 
 import csv
+import html
 import io
 import os
 import re
@@ -112,6 +113,39 @@ def write(path: Path, rows: list[dict]) -> None:
     with os.fdopen(fd, "w") as f:
         f.write(buf.getvalue())
     os.replace(tmp, path)
+
+
+# Refereed journals, matched by the start of each citation (the reference field
+# holds one or more papers joined by "; "). Conference proceedings (EPJ Web
+# Conf., J. Phys. Conf. Ser., AIP volumes, JPS Conf. Proc., Physics Procedia,
+# EPJ A Supplement), meeting abstracts (APS) and Hyperfine Interactions (mostly
+# conference papers) are not on the list. A PI decision; edit here to change it.
+REFEREED_JOURNALS = (
+    "Phys. Rev. C ", "Phys. Rev. Lett. ", "Phys. Lett. B ", "Eur. Phys. J. A ", "Nucl. Phys. A ",
+    "Nucl. Instrum. Methods A ", "Nucl. Instrum. Methods B ", "Physical Review A ", "J. Phys. G ", "J. Phys. B ",
+    "Nature ", "New Journal of Physics ", "Astrophys. J. ", "Annalen Phys. ", "Frontiers in Physics ",
+    "Physics of Particles and Nuclei ",
+)
+
+
+def split_refs(reference: str) -> list[str]:
+    """Papers in a reference field ('; '-joined); HTML entities decoded first."""
+    return [p.strip() for p in html.unescape(reference).split("; ") if p.strip()]
+
+
+def is_refereed(ref: str) -> bool:
+    return ref.strip().startswith(REFEREED_JOURNALS)
+
+
+def refereed_rows(rows: list[dict]) -> list[dict]:
+    """Rows with their references cut to refereed journal papers; rows left with
+    none are dropped (so their stripe disappears too)."""
+    out = []
+    for r in rows:
+        refs = [p for p in split_refs(r["reference"]) if is_refereed(p)]
+        if refs:
+            out.append({**r, "reference": "; ".join(refs)})
+    return out
 
 
 def stripes(rows: list[dict], symbol_to_z: dict) -> dict:

@@ -4,7 +4,7 @@
 
 const $ = (id) => document.getElementById(id);
 const S = {
-  meta: null, nucs: [], byKey: new Map(), colors: {}, legend: null, stripes: {}, rows: [], deco: null, imgs: {},
+  meta: null, nucs: [], byKey: new Map(), colors: {}, legend: null, stripes: {}, stripesAll: {}, stripesRef: {}, rows: [], deco: null, imgs: {},
   mode: "halflife", style: null, region: {}, sel: null,
   view: { scale: 8, ox: 40, oy: 600 },
 };
@@ -37,7 +37,7 @@ async function init() {
   $("legendOn").checked = S.style.show_legend; $("title").value = S.style.title || "";
   await loadMeasurements();
   await recolor();
-  loadBrandImages(); $("brandOn").checked = S.style.show_branding; $("pubsFit").checked = S.style.pubs_fit; $("shellsOn").checked = S.style.show_shells;
+  loadBrandImages(); $("brandOn").checked = S.style.show_branding; $("pubsFit").checked = S.style.pubs_fit; $("shellsOn").checked = S.style.show_shells; $("refOnly").checked = S.style.refereed_only;
   await setPubs(S.style.show_pubs);
   resize(); fit();
   wire();
@@ -125,6 +125,7 @@ async function setOverlayTypes(keys) {
   S.style.overlay_types = keys; syncOverlayAll(); saveStyle(); draw();
   if (S.style.show_pubs) { await loadDeco(); draw(); }
 }
+function pickStripes() { S.stripes = S.style.refereed_only ? S.stripesRef : S.stripesAll; }
 function enabledTypes() { return new Set(S.style.overlay ? S.style.overlay_types : []); }
 
 // ------------------------- publications legend, logo and tagline --
@@ -132,7 +133,7 @@ function enabledTypes() { return new Set(S.style.overlay ? S.style.overlay_types
 async function loadDeco() {
   const q = regionQuery(), st = S.style;
   q.set("style", JSON.stringify({ overlay: st.overlay, overlay_types: st.overlay_types, show_pubs: st.show_pubs,
-    pubs_font: st.pubs_font, pubs_fit: st.pubs_fit, show_shells: st.show_shells, show_branding: st.show_branding, logo_width: st.logo_width, tagline_width: st.tagline_width }));
+    pubs_font: st.pubs_font, pubs_fit: st.pubs_fit, refereed_only: st.refereed_only, show_shells: st.show_shells, show_branding: st.show_branding, logo_width: st.logo_width, tagline_width: st.tagline_width }));
   S.deco = await api("/api/layout?" + q);
   const P = S.deco.pubs;
   $("pubsInfo").textContent = !P ? "" :
@@ -223,7 +224,8 @@ async function recolor() {
 
 async function loadMeasurements() {
   const res = await api("/api/measurements");
-  S.rows = res.rows; S.stripes = res.stripes; $("measPath").textContent = res.path;
+  S.rows = res.rows; S.stripesAll = res.stripes; S.stripesRef = res.stripes_refereed; pickStripes();
+  $("measPath").textContent = res.path;
 }
 
 function drawLegend() {
@@ -431,6 +433,9 @@ function wire() {
   $("fit").onclick = fit;
   $("overlay").onchange = () => setOverlayTypes($("overlay").checked ? S.meta.types.map(t => t.key) : []);
   $("pubsBtn").onclick = () => setPubs(!S.style.show_pubs);
+  $("refOnly").onchange = async () => {
+    S.style.refereed_only = $("refOnly").checked; saveStyle(); pickStripes(); await loadDeco(); draw();
+  };
   $("shellsOn").onchange = async () => { S.style.show_shells = $("shellsOn").checked; saveStyle(); await loadDeco(); draw(); };
   $("pubsFit").onchange = async () => { S.style.pubs_fit = $("pubsFit").checked; saveStyle(); await loadDeco(); draw(); };
   $("brandOn").onchange = async () => { S.style.show_branding = $("brandOn").checked; saveStyle(); await loadDeco(); draw(); };
@@ -525,7 +530,7 @@ async function saveMeas() {
   }).filter(r => r.nuclide);
   try {
     const res = await api("/api/measurements", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rows }) });
-    S.rows = res.rows; S.stripes = res.stripes;
+    S.rows = res.rows; S.stripesAll = res.stripes; S.stripesRef = res.stripes_refereed; pickStripes();
     if (S.style.show_pubs) await loadDeco();
     $("measDlg").close(); draw(); showInfo(S.sel);
   } catch (e) { $("measErr").textContent = e.message.replaceAll("; ", "\n"); }

@@ -48,8 +48,12 @@ class App:
         self.lock = threading.Lock()
         self.rows = ms.validate(ms.read(self.meas_path), self.sym, set(self.nucs))
 
-    def stripes(self):
-        return ms.stripes(self.rows, self.sym)
+    def stripes(self, refereed_only=False):
+        return ms.stripes(ms.refereed_rows(self.rows) if refereed_only else self.rows, self.sym)
+
+    def stripe_json(self):
+        key = lambda d: {f"{z}_{n}": t for (z, n), t in d.items()}
+        return {"stripes": key(self.stripes()), "stripes_refereed": key(self.stripes(True))}
 
     def nuclide_json(self):
         out = []
@@ -145,8 +149,7 @@ def make_handler(app: App):
                     return self._send(200, imgs[name]["path"].read_bytes(), "image/png")
                 if u.path == "/api/measurements":
                     with app.lock:
-                        return self._send(200, {"rows": app.rows, "path": str(app.meas_path),
-                                                "stripes": {f"{z}_{n}": t for (z, n), t in app.stripes().items()}})
+                        return self._send(200, {"rows": app.rows, "path": str(app.meas_path), **app.stripe_json()})
                 return self._send(404, {"error": "not found"})
             except Exception as e:  # report, don't crash the server
                 return self._send(500, {"error": f"{type(e).__name__}: {e}"})
@@ -161,8 +164,7 @@ def make_handler(app: App):
             with app.lock:
                 ms.write(app.meas_path, rows)
                 app.rows = ms.validate(ms.read(app.meas_path), app.sym, set(app.nucs))
-                return self._send(200, {"rows": app.rows, "path": str(app.meas_path),
-                                        "stripes": {f"{z}_{n}": t for (z, n), t in app.stripes().items()}})
+                return self._send(200, {"rows": app.rows, "path": str(app.meas_path), **app.stripe_json()})
 
         def do_POST(self):
             if urlparse(self.path).path != "/api/export.svg":
