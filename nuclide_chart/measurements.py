@@ -24,6 +24,12 @@ FIELDS = ["nuclide", "type", "facility", "year", "reference", "notes"]
 # colour-universal-design palette (also in B. Wong, Nat. Methods 8, 441 (2011),
 # Fig. 2), chosen to stay distinguishable under the common colour-vision
 # deficiencies. Yellow and black are left out because NNDC uses them.
+#
+# The five types after "iris" were added when the TRIUMF publication list
+# (2000-2026) was entered. Okabe & Ito has no colours left, so they use Paul
+# Tol's colour-blind-safe "muted" scheme (P. Tol, "Colour Schemes", SRON
+# technical note SRON/EPS/TN/09-002, 2021), again leaving out its yellow-like
+# sand. All colours can be changed in the app.
 TYPES = [
     ("mass", "Mass measurement", "#D55E00"),
     ("decay", "Decay (incl. TRINAT, GRIFFIN)", "#0072B2"),
@@ -31,6 +37,11 @@ TYPES = [
     ("dragon_ag", "DRAGON alpha capture", "#E69F00"),
     ("transfer", "(d,p)/transfer, TIGRESS/EMMA", "#009E73"),
     ("iris", "IRIS reaction", "#56B4E9"),
+    ("coulex", "Coulomb excitation, TIGRESS", "#332288"),
+    ("inbeam", "In-beam spectroscopy / lifetimes (fusion-evap., DSAM, TIP)", "#882255"),
+    ("laser", "Laser spectroscopy / atom traps", "#999933"),
+    ("scattering", "Elastic/inelastic scattering", "#44AA99"),
+    ("reaction", "Other reactions (TUDA, EMMA, DRAGON heavy-ion)", "#CC6677"),
 ]
 TYPE_KEYS = [t[0] for t in TYPES]
 

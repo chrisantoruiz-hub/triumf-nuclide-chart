@@ -89,3 +89,17 @@ def test_fade_rounds_like_js_math_round():
     """app.js `blend` uses Math.round (halves up). Example from critic
     EXP-0009 m2: #3152a5 at fade 0.55 has B = 165 + 90*0.55 = 214.5 -> 215."""
     assert svg._blend("#3152a5", 0.55)[-2:] == "d7"      # 215
+
+
+def test_types_table(loaded):
+    """Keys unique, colours valid and distinct; the original six keep their order and colours."""
+    nucs, _, sym = loaded
+    keys = [k for k, _, _ in ms.TYPES]
+    colors = [c.upper() for _, _, c in ms.TYPES]
+    assert len(set(keys)) == len(keys)
+    assert len(set(colors)) == len(colors)
+    assert all(re.fullmatch(r"#[0-9A-F]{6}", c) for c in colors)
+    assert keys[:6] == ["mass", "decay", "dragon_pg", "dragon_ag", "transfer", "iris"]
+    assert colors[:6] == ["#D55E00", "#0072B2", "#CC79A7", "#E69F00", "#009E73", "#56B4E9"]
+    rows = [{"nuclide": "80Sr", "type": k} for k in ("coulex", "inbeam", "laser", "scattering", "reaction")]
+    assert len(ms.validate(rows, sym, set(nucs))) == 5
