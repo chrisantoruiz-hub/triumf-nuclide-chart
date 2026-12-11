@@ -16,7 +16,9 @@ from urllib.parse import parse_qs, urlparse
 
 from . import chart as ch
 from . import data as dt
+from . import branding as br
 from . import measurements as ms
+from . import pubs as pb
 from . import svg
 
 PKG = Path(__file__).resolve().parent
@@ -117,7 +119,8 @@ def make_handler(app: App):
                         "modes": {k: {"label": v[0], "title": v[1], "unit": v[3]} for k, v in ch.MODES.items()},
                         "types": [{"key": k, "label": l, "color": c} for k, l, c in ms.TYPES],
                         "style": svg.DEFAULT_STYLE, "provenance": app.prov,
-                        "measurements_file": str(app.meas_path)})
+                        "measurements_file": str(app.meas_path),
+                        "branding": {k: {"w": v["w"], "h": v["h"]} for k, v in br.available().items()}})
                 if u.path == "/api/nuclides":
                     return self._send(200, app.nuclide_json())
                 if u.path == "/api/colors":
@@ -128,6 +131,18 @@ def make_handler(app: App):
                                               _opt_float(q, "vmax"), q.get("est", ["1"])[0] == "1")
                     return self._send(200, {"colors": {f"{z}_{n}": c for (z, n), c in cols.items()},
                                             "legend": legend})
+                if u.path == "/api/layout":
+                    st = json.loads(q.get("style", ["{}"])[0])
+                    st = {**svg.DEFAULT_STYLE, **st}
+                    with app.lock:
+                        rows = list(app.rows)
+                    return self._send(200, pb.decorations(app.nucs, rows, _region(q), st, br.available()))
+                if u.path.startswith("/brand/"):
+                    imgs = br.available()
+                    name = u.path[len("/brand/"):].removesuffix(".png")
+                    if name not in imgs:
+                        return self._send(404, {"error": "not found"})
+                    return self._send(200, imgs[name]["path"].read_bytes(), "image/png")
                 if u.path == "/api/measurements":
                     with app.lock:
                         return self._send(200, {"rows": app.rows, "path": str(app.meas_path),
@@ -159,8 +174,9 @@ def make_handler(app: App):
                     raise ValueError(f"unknown mode {mode}")
                 with app.lock:
                     stripes = app.stripes()
+                    rows = list(app.rows)
                 text = svg.render(app.nucs, mode, b.get("style"), b.get("region") or None, stripes,
-                                  b.get("vmin"), b.get("vmax"), app.prov)
+                                  b.get("vmin"), b.get("vmax"), app.prov, rows, br.available())
             except ValueError as e:
                 return self._send(400, {"error": str(e)})
             return self._send(200, text, "image/svg+xml",

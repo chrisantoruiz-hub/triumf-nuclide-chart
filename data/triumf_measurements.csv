@@ -16,7 +16,7 @@ nuclide,type,facility,year,reference,notes
 11Be,decay,ISAC,2019,"Phys. Rev. Lett. 123, 082501 (2019)","beta-delayed proton, pAT-TPC; arXiv:1907.00114"
 11Be,transfer,ISAC-II,2021,"Phys. Rev. C 104, 044601 (2021)","(p,d); INSPIRE abstract"
 11Be,iris,IRIS,2010,"Phys. Lett. B 682, 391 (2010)","(d,p) (PI)"
-11Be,coulex,TIGRESS,2014,"Phys. Lett. B 732, 210 (2014); Fission and Properties of Neutron-Rich Nuclei - Proceedings of the Fifth International Conference on ICFN5. Edited by Hamilton Joseph H &amp; Ramayya Akunuri V. Published by World Scientific Publishing Co. Pte. Ltd, 678 (2014)",on 196Pt; INSPIRE abstract
+11Be,coulex,TIGRESS,2014,"Phys. Lett. B 732, 210 (2014); Fission and Properties of Neutron-Rich Nuclei - Proceedings of the Fifth International Conference on ICFN5. Edited by Hamilton Joseph H & Ramayya Akunuri V. Published by World Scientific Publishing Co. Pte. Ltd, 678 (2014)",on 196Pt; INSPIRE abstract
 11Li,decay,ISAC,2004-2009,"APS DNP abstract 27, GD.002 (2004); Phys. Rev. C 70, 031302 (2004); APS April Meeting Abstracts 2004, K1.038 (2004); Proton Emitting Nuclei and Related Topics 961, 218 (2007); Phys. Rev. Lett. 101, 212501 (2008); Phys. Rev. C 80, 034318 (2009)",
 11Li,iris,IRIS,2008-2026,"Phys. Rev. Lett. 100, 192502 (2008); Phys. Rev. C 79, 031603 (2009); Phys. Rev. Lett. 114, 192502 (2015); Phys. Lett. B 755, 481 (2016); Phys. Lett. B 774, 268 (2017); Phys. Rev. C 114, 024313 (2026)","(p,t); (p,p') and (p,d)"
 11Li,laser,ISAC,2011,"Physical Review A 83, 012516 (2011)",isotope shift; arXiv:1009.0393 (other Li isotopes measured at GSI)

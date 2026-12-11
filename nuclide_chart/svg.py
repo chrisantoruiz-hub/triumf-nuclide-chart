@@ -9,7 +9,9 @@ from xml.sax.saxutils import escape
 
 from . import chart as ch
 from . import measurements as ms
+from . import branding as br
 from . import nndc_colors as nc
+from . import pubs as pb
 
 DEFAULT_STYLE = {
     "box_mm": 10.0,            # box edge length on paper
@@ -29,6 +31,12 @@ DEFAULT_STYLE = {
     "overlay_outline": 0.07,   # outline of measured boxes, fraction of the box edge
     "overlay_outline_color": "#000000",
     "overlay_colors": {k: c for k, _, c in ms.TYPES},
+    "overlay_types": list(ms.TYPE_KEYS),   # study types drawn as stripes (and listed)
+    "show_pubs": False,        # publications legend in the chart's empty space
+    "pubs_font": 0.6,          # its text height, fraction of the box edge
+    "show_branding": True,     # logo top left, tagline bottom right (if branding/*.png exist)
+    "logo_width": 24.0,        # in boxes
+    "tagline_width": 14.0,     # in boxes
     "include_estimated": True,
     "title": "",
 }
@@ -48,10 +56,14 @@ def _f(x: float) -> str:
 
 
 def render(nucs: dict, mode: str, style: dict | None = None, region: dict | None = None,
-           stripes: dict | None = None, vmin=None, vmax=None, provenance: dict | None = None) -> str:
+           stripes: dict | None = None, vmin=None, vmax=None, provenance: dict | None = None,
+           rows: list | None = None, branding: dict | None = None) -> str:
+    """``rows`` (validated measurement rows) are only needed for the publications legend;
+    ``branding`` is branding.available() (None or {} draws no logo or tagline)."""
     st = {**DEFAULT_STYLE, **(style or {})}
     st["overlay_colors"] = {**DEFAULT_STYLE["overlay_colors"], **(st.get("overlay_colors") or {})}
-    stripes = stripes or {}
+    enabled = enabled_types(st)
+    stripes = filter_stripes(stripes or {}, enabled)
     sel = [n for n in nucs.values() if ch.in_region(n, region)]
     if not sel:
         raise ValueError("no nuclides in the selected region")
@@ -63,7 +75,13 @@ def render(nucs: dict, mode: str, style: dict | None = None, region: dict | None
     width = (nmax - nmin + 1 + ax + 0.5) * s
     chart_h = (zmax - zmin + 1 + ax + 0.5) * s
     overlay_on = st["overlay"] and bool(stripes)
-    leg_h = _legend_height(legend, overlay_on, s, width) if st["show_legend"] else 0.0
+    deco = pb.decorations(nucs, rows or [], region, st, branding or {})
+    pl = deco["pubs"]
+    if pl and pl["xmax"] is not None:
+        width = max(width, (pl["xmax"] - nmin + ax + 0.5) * s)
+    for b in deco["brand"]:
+        width = max(width, (b["x"] + b["w"] - nmin + ax + 0.5) * s)
+    leg_h = _legend_height(legend, overlay_on, s, width, enabled) if st["show_legend"] else 0.0
     title_h = 1.2 * s if st["title"] else 0.0
     height = title_h + chart_h + leg_h
 
@@ -116,10 +134,53 @@ def render(nucs: dict, mode: str, style: dict | None = None, region: dict | None
     out.append("</g>")
     if st["show_axes"]:
         out.append(_axes(sel, X, Y, s, st))
+    PX, PU = (lambda x: (x - nmin + ax) * s), (lambda u: title_h + (zmax + 1.5 - u) * s)
+    if pl and pl["items"]:
+        out.append(_pubs(pl, st, PX, PU, s))
+    for b in deco["brand"]:
+        out.append(f'<image id="{b["name"]}" x="{_f(PX(b["x"]))}" y="{_f(PU(b["u"]))}" width="{_f(b["w"] * s)}" '
+                   f'height="{_f(b["h"] * s)}" preserveAspectRatio="xMidYMid meet" '
+                   f'href="{br.data_uri(branding[b["name"]])}"/>')
     if st["show_legend"]:
-        out.append(_legend(legend, overlay_on, st, 0.5 * s, title_h + chart_h, s, width))
+        out.append(_legend(legend, overlay_on, st, 0.5 * s, title_h + chart_h, s, width, enabled))
     out.append("</svg>")
     return "\n".join(out)
+
+
+def enabled_types(st: dict) -> list:
+    """Study types switched on, in TYPES order (none when the overlay is off)."""
+    if not st.get("overlay", True):
+        return []
+    on = st.get("overlay_types")
+    on = set(ms.TYPE_KEYS if on is None else on)
+    return [k for k in ms.TYPE_KEYS if k in on]
+
+
+def filter_stripes(stripes: dict, enabled) -> dict:
+    """Keep only enabled types; nuclides left with none count as unmeasured."""
+    on = set(enabled)
+    out = {}
+    for k, v in stripes.items():
+        v = [t for t in v if t in on]
+        if v:
+            out[k] = v
+    return out
+
+
+def _pubs(pl, st, X, U, s):
+    f = pl["font"] * s
+    out = [f'<g id="publications" font-size="{_f(f)}" fill="#000000">']
+    for it in pl["items"]:
+        x, y = X(it["x"]), U(it["u"])
+        if it["swatch"]:
+            out.append(f'<rect x="{_f(x)}" y="{_f(y - 0.8 * f)}" width="{_f(0.8 * f)}" height="{_f(0.8 * f)}" '
+                       f'fill="{st["overlay_colors"][it["swatch"]]}" stroke="{st["overlay_outline_color"]}" '
+                       f'stroke-width="{_f(0.06 * f)}"/>')
+            x += 1.2 * f
+        bold = ' font-weight="bold"' if it["bold"] else ""
+        out.append(f'<text x="{_f(x)}" y="{_f(y)}"{bold}>{escape(it["text"])}</text>')
+    out.append("</g>")
+    return "".join(out)
 
 
 def _box_text(n, x, y, s, st, color):
@@ -170,17 +231,19 @@ def _per_row(width, s, step):
     return max(1, int((width - 1.0 * s) // step))
 
 
-def _legend_height(legend, overlay_on, s, width):
+def _legend_height(legend, overlay_on, s, width, enabled=None):
     swatch_rows = -(-len(legend["items"]) // _per_row(width, s, 1.6 * s))
     h = 0.9 * s + swatch_rows * 1.3 * s + 0.4 * s
     if overlay_on:
-        h += 0.9 * s + len(_overlay_rows(width, s)) * 0.9 * s
+        h += 0.9 * s + len(_overlay_rows(width, s, enabled)) * 0.9 * s
     return h
 
 
-def _overlay_rows(width, s):
+def _overlay_rows(width, s, enabled=None):
     rows, cur, used = [], [], 0.0
     for t in ms.TYPES:
+        if enabled is not None and t[0] not in enabled:
+            continue
         w = (0.9 + 0.2 * len(t[1])) * s
         if cur and used + w > width - 1.0 * s:
             rows.append(cur)
@@ -192,7 +255,7 @@ def _overlay_rows(width, s):
     return rows
 
 
-def _legend(legend, overlay_on, st, x0, y0, s, width):
+def _legend(legend, overlay_on, st, x0, y0, s, width, enabled=None):
     sw = 1.0 * s
     per = _per_row(width, s, 1.6 * s)
     f = 0.32 * s
@@ -213,7 +276,7 @@ def _legend(legend, overlay_on, st, x0, y0, s, width):
         out.append(f'<text x="{_f(x0)}" y="{_f(y + 0.1 * s)}" font-weight="bold">'
                    f'Measured at TRIUMF (one stripe per study type)</text>')
         y += 0.35 * s
-        for row in _overlay_rows(width, s):
+        for row in _overlay_rows(width, s, enabled):
             xx = x0
             for k, label, _ in row:
                 out.append(f'<rect x="{_f(xx)}" y="{_f(y)}" width="{_f(0.6 * s)}" height="{_f(0.6 * s)}" '

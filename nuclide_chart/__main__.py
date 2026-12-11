@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from . import chart as ch
+from . import branding as br
 from . import data as dt
 from . import measurements as ms
 from . import server, svg
@@ -41,7 +42,7 @@ def export(argv):
     if a.region:
         z0, z1, n0, n1 = (int(x) for x in a.region.split(","))
         region = {"zmin": z0, "zmax": z1, "nmin": n0, "nmax": n1}
-    text = svg.render(nucs, a.mode, style, region, ms.stripes(rows, sym), a.vmin, a.vmax, prov)
+    text = svg.render(nucs, a.mode, style, region, ms.stripes(rows, sym), a.vmin, a.vmax, prov, rows, br.available())
     out = Path(a.out)
     out.write_text(text)
     # Same fields as labkit.provenance.manifest (charter rule 7); labkit itself

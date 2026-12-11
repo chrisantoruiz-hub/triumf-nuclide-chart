@@ -31,16 +31,17 @@
     </section>
     <section>
       <h3>TRIUMF overlay</h3>
-      <label><input type="checkbox" id="overlay" checked> Show measured isotopes</label>
+      <label><input type="checkbox" id="overlay" checked> <b>Overlay all</b></label>
       <div id="typeColors"></div>
-      <div class="small">Stripes replace the data colour on measured boxes; swatches show unfaded colours.</div>
+      <div class="small">Tick a type to draw its stripes; stripes replace the data colour on measured boxes; swatches show unfaded colours.</div>
+      <button id="pubsBtn" aria-pressed="false" title="List the publications by study type in the empty space of the chart">Publications legend</button>
       <div class="small" id="measFile"></div>
     </section>
-    <section>
-      <h3>Style</h3>
+    <details>
+      <summary><h3>Style</h3></summary>
       <div id="styleCtl"></div>
       <button id="resetStyle" class="small">Reset style</button>
-    </section>
+    </details>
     <section>
       <h3>Region and scale</h3>
       <div class="grid2">
@@ -62,6 +63,7 @@
           <option value="0">Colour only</option><option value="1">+ label</option><option value="2" selected>Full</option></select></label>
         <label>PNG dpi <input type="number" id="dpi" min="30" max="1200" value="150"></label>
         <label><input type="checkbox" id="legendOn" checked> Legend</label>
+        <label><input type="checkbox" id="brandOn" checked> Logo and tagline</label>
       </div>
       <label>Title <input type="text" id="title" placeholder="optional"></label>
       <div class="small" id="sizeInfo"></div>

@@ -103,3 +103,69 @@ def test_types_table(loaded):
     assert colors[:6] == ["#D55E00", "#0072B2", "#CC79A7", "#E69F00", "#009E73", "#56B4E9"]
     rows = [{"nuclide": "80Sr", "type": k} for k in ("coulex", "inbeam", "laser", "scattering", "reaction")]
     assert len(ms.validate(rows, sym, set(nucs))) == 5
+
+
+def test_type_toggles_filter_stripes_and_legend(loaded):
+    nucs, prov, sym = loaded
+    stripes = {(13, 13): ["mass", "dragon_pg"], (11, 10): ["decay"]}
+    region = {"zmin": 8, "zmax": 14, "nmin": 8, "nmax": 16}
+    text = svg.render(nucs, "halflife", {"overlay_types": ["dragon_pg"]}, region, stripes, provenance=prov)
+    root = ET.fromstring(text)
+    g = root.find(f".//{NS}g[@id='n26_13']")
+    assert [r.get("fill") for r in g.findall(f"{NS}rect") if r.get("fill") != "none"] == ["#CC79A7"]
+    assert root.find(f".//{NS}g[@id='n21_11']") is None     # its only type is off: plain box
+    leg = "".join(root.find(f".//{NS}g[@id='legend']").itertext())
+    assert "DRAGON proton capture" in leg and "Mass measurement" not in leg
+    none = svg.render(nucs, "halflife", {"overlay_types": []}, region, stripes, provenance=prov)
+    assert "Measured at TRIUMF" not in none
+
+
+def test_publications_legend(loaded):
+    from nuclide_chart import pubs
+    nucs, prov, sym = loaded
+    rows = [
+        {"nuclide": "26Al", "type": "mass", "facility": "TITAN", "year": "2020", "reference": "Ref A (2020)", "notes": ""},
+        {"nuclide": "25Al", "type": "mass", "facility": "TITAN", "year": "2020", "reference": "Ref A (2020); Ref B (2019)", "notes": ""},
+        {"nuclide": "21Na", "type": "dragon_pg", "facility": "DRAGON", "year": "2004", "reference": "X &amp; Y (2004)", "notes": ""},
+    ]
+    assert pubs.beam_label("26Al") == "²⁶Al"
+    g = dict(pubs.entries(rows, sym, ms.TYPE_KEYS))
+    assert list(g) == ["mass", "dragon_pg"]
+    assert g["mass"] == ["²⁵Al  (TITAN) Ref B (2019)", "²⁵Al, ²⁶Al  (TITAN) Ref A (2020)"]   # by year; beams by Z, A
+    assert g["dragon_pg"] == ["²¹Na  (DRAGON) X & Y (2004)"]                              # entity decoded, not split
+    assert list(dict(pubs.entries(rows, sym, ["dragon_pg"]))) == ["dragon_pg"]
+    L = pubs.layout(nucs, rows)
+    texts = [i["text"] for i in L["items"]]
+    assert texts[0] == "Mass measurement" and L["items"][0]["swatch"] == "mass"
+    # every line lies in the empty upper-left: no nuclide box under its start
+    for it in L["items"]:
+        assert (int(it["u"]), int(it["x"])) not in nucs
+    text = svg.render(nucs, "halflife", {"show_pubs": True}, None, ms.stripes(rows, sym), provenance=prov, rows=rows)
+    root = ET.fromstring(text)
+    assert "Ref B (2019)" in "".join(root.find(f".//{NS}g[@id='publications']").itertext())
+    off = svg.render(nucs, "halflife", {}, None, ms.stripes(rows, sym), provenance=prov, rows=rows)
+    assert "id=\"publications\"" not in off
+
+
+def test_branding_placement(loaded, tmp_path):
+    import struct
+    from nuclide_chart import branding as br
+    nucs, prov, sym = loaded
+
+    def png(name, w, h):    # header only is enough for available(); data_uri reads bytes
+        (tmp_path / f"{name}.png").write_bytes(b"\x89PNG\r\n\x1a\n" + b"\0\0\0\rIHDR" + struct.pack(">II", w, h))
+    png("logo", 600, 100)
+    png("tagline", 300, 100)
+    imgs = br.available(tmp_path)
+    assert imgs["logo"]["w"] == 600 and imgs["tagline"]["h"] == 100
+    region = {"zmin": 8, "zmax": 14, "nmin": 8, "nmax": 16}
+    items = br.layout((8, 14, 8, 16), {"logo_width": 6, "tagline_width": 3}, imgs)
+    logo, tag = items
+    assert (logo["u"], logo["h"]) == (15, 1.0)                  # top edge at the chart top, aspect kept
+    assert (tag["x"] + tag["w"], tag["u"] - tag["h"]) == (17, 8)  # bottom-right corner of the chart
+    root = ET.fromstring(svg.render(nucs, "halflife", {"logo_width": 6, "tagline_width": 3}, region, {},
+                                    provenance=prov, branding=imgs))
+    assert {i.get("id") for i in root.iter(f"{NS}image")} == {"logo", "tagline"}
+    assert root.find(f".//{NS}image") is not None
+    plain = ET.fromstring(svg.render(nucs, "halflife", {}, region, {}, provenance=prov))
+    assert plain.find(f".//{NS}image") is None

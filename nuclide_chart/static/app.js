@@ -4,7 +4,7 @@
 
 const $ = (id) => document.getElementById(id);
 const S = {
-  meta: null, nucs: [], byKey: new Map(), colors: {}, legend: null, stripes: {}, rows: [],
+  meta: null, nucs: [], byKey: new Map(), colors: {}, legend: null, stripes: {}, rows: [], deco: null, imgs: {},
   mode: "halflife", style: null, region: {}, sel: null,
   view: { scale: 8, ox: 40, oy: 600 },
 };
@@ -25,14 +25,20 @@ async function init() {
   const saved = JSON.parse(localStorage.getItem(STYLE_KEY) || "null");
   S.style = { ...S.meta.style, ...(saved || {}) };
   S.style.overlay_colors = { ...S.meta.style.overlay_colors, ...((saved || {}).overlay_colors || {}) };
+  const keys = S.meta.types.map(t => t.key);
+  if (!Array.isArray(S.style.overlay_types)) S.style.overlay_types = keys;
+  S.style.overlay_types = keys.filter(k => S.style.overlay_types.includes(k));
+  if (saved && saved.overlay === false && !Array.isArray(saved.overlay_types)) S.style.overlay_types = [];
   S.nucs = await api("/api/nuclides");
   for (const n of S.nucs) S.byKey.set(`${n.Z}_${n.N}`, n);
   buildModes(); buildStyle(); buildTypeColors(); buildProv();
   $("boxmm").value = S.style.box_mm; $("detail").value = S.style.detail;
-  $("overlay").checked = S.style.overlay; $("est").checked = S.style.include_estimated;
+  syncOverlayAll(); $("est").checked = S.style.include_estimated;
   $("legendOn").checked = S.style.show_legend; $("title").value = S.style.title || "";
   await loadMeasurements();
   await recolor();
+  loadBrandImages(); $("brandOn").checked = S.style.show_branding;
+  await setPubs(S.style.show_pubs);
   resize(); fit();
   wire();
 }
@@ -59,6 +65,9 @@ const STYLE_CTL = [
   ["axis_font", "Axis font", 0.1, 0.9, 0.01],
   ["overlay_fade", "Fade unmeasured", 0, 0.9, 0.05],
   ["overlay_outline", "Measured outline", 0, 0.2, 0.005],
+  ["pubs_font", "Publications font", 0.1, 1.2, 0.01],
+  ["logo_width", "Logo width (boxes)", 0, 80, 1],
+  ["tagline_width", "Tagline width (boxes)", 0, 60, 1],
   ["max_decay_lines", "Decay lines", 0, 8, 1],
   ["mass_decimals", "Mass decimals", 0, 9, 1],
 ];
@@ -70,7 +79,11 @@ function buildStyle() {
     d.innerHTML = `<label for="st_${k}">${label}</label><input type="range" id="st_${k}" min="${lo}" max="${hi}" step="${step}"><span></span>`;
     const inp = d.querySelector("input"), out = d.querySelector("span");
     inp.value = S.style[k]; out.textContent = S.style[k];
-    inp.oninput = () => { S.style[k] = +inp.value; out.textContent = inp.value; saveStyle(); draw(); };
+    inp.oninput = async () => {
+      S.style[k] = +inp.value; out.textContent = inp.value; saveStyle();
+      if (["pubs_font", "logo_width", "tagline_width"].includes(k)) await loadDeco();
+      draw();
+    };
     box.appendChild(d);
   }
   for (const [k, label] of [["line_color", "Line colour"], ["overlay_outline_color", "Outline colour"]]) {
@@ -86,10 +99,76 @@ function buildTypeColors() {
   const box = $("typeColors"); box.innerHTML = "";
   for (const t of S.meta.types) {
     const d = document.createElement("div"); d.className = "row";
-    d.innerHTML = `<input type="color" value="${S.style.overlay_colors[t.key]}"><span>${t.label}</span>`;
-    d.querySelector("input").oninput = (e) => { S.style.overlay_colors[t.key] = e.target.value; saveStyle(); draw(); };
+    d.innerHTML = `<input type="checkbox" data-type="${t.key}" title="Show ${t.label}"><input type="color" value="${S.style.overlay_colors[t.key]}"><span>${t.label}</span>`;
+    const cb = d.querySelector("input[type=checkbox]");
+    cb.checked = S.style.overlay_types.includes(t.key);
+    cb.onchange = () => {
+      const on = new Set(S.style.overlay_types); cb.checked ? on.add(t.key) : on.delete(t.key);
+      setOverlayTypes(S.meta.types.map(x => x.key).filter(k => on.has(k)));
+    };
+    d.querySelector("input[type=color]").oninput = (e) => { S.style.overlay_colors[t.key] = e.target.value; saveStyle(); draw(); };
     box.appendChild(d);
   }
+}
+
+// "Overlay all" is checked when every type is on, empty when none, and
+// indeterminate in between; S.style.overlay is true when any type is on.
+function syncOverlayAll() {
+  const n = S.style.overlay_types.length, all = S.meta.types.length, cb = $("overlay");
+  cb.checked = n === all; cb.indeterminate = n > 0 && n < all;
+  S.style.overlay = n > 0;
+  for (const el of document.querySelectorAll("#typeColors input[type=checkbox]"))
+    el.checked = S.style.overlay_types.includes(el.dataset.type);
+}
+async function setOverlayTypes(keys) {
+  S.style.overlay_types = keys; syncOverlayAll(); saveStyle(); draw();
+  if (S.style.show_pubs) { await loadDeco(); draw(); }
+}
+function enabledTypes() { return new Set(S.style.overlay ? S.style.overlay_types : []); }
+
+// ------------------------- publications legend, logo and tagline --
+// Positions come from the server (pubs.decorations), in chart units.
+async function loadDeco() {
+  const q = regionQuery(), st = S.style;
+  q.set("style", JSON.stringify({ overlay: st.overlay, overlay_types: st.overlay_types, show_pubs: st.show_pubs,
+    pubs_font: st.pubs_font, show_branding: st.show_branding, logo_width: st.logo_width, tagline_width: st.tagline_width }));
+  S.deco = await api("/api/layout?" + q);
+}
+async function setPubs(on) {
+  S.style.show_pubs = !!on; $("pubsBtn").setAttribute("aria-pressed", S.style.show_pubs); saveStyle();
+  await loadDeco(); draw();
+}
+function loadBrandImages() {
+  for (const k of Object.keys(S.meta.branding || {})) {
+    const img = new Image(); img.onload = () => draw(); img.src = `/brand/${k}.png`; S.imgs[k] = img;
+  }
+}
+function drawBrand() {
+  const { scale: s, ox, oy } = S.view;
+  for (const b of (S.deco && S.deco.brand) || []) {
+    const img = S.imgs[b.name];
+    if (img && img.complete && img.naturalWidth) ctx.drawImage(img, ox + b.x * s, oy - b.u * s, b.w * s, b.h * s);
+  }
+}
+function drawPubs() {
+  const P = S.deco && S.deco.pubs, { scale: s, ox, oy } = S.view, st = S.style;
+  if (!P || !P.items.length) return;
+  const f = P.font * s;
+  if (f < 0.6) return;                       // too small to draw; zoom in
+  ctx.save(); ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#000";
+  const W = cv.width / DPR, H = cv.height / DPR;
+  for (const it of P.items) {
+    let x = ox + it.x * s; const y = oy - it.u * s;
+    if (y < -f || y - f > H || x > W) continue;
+    if (it.swatch) {
+      ctx.fillStyle = st.overlay_colors[it.swatch]; ctx.fillRect(x, y - 0.8 * f, 0.8 * f, 0.8 * f);
+      ctx.lineWidth = Math.max(0.3, 0.06 * f); ctx.strokeStyle = st.overlay_outline_color;
+      ctx.strokeRect(x, y - 0.8 * f, 0.8 * f, 0.8 * f); ctx.fillStyle = "#000"; x += 1.2 * f;
+    }
+    ctx.font = `${it.bold ? "bold " : ""}${f}px ${st.font_family}`;
+    ctx.fillText(it.text, x, y);
+  }
+  ctx.restore();
 }
 
 function buildProv() {
@@ -173,7 +252,8 @@ function draw() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const W = cv.width / DPR, H = cv.height / DPR;
   ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
-  const overlayOn = $("overlay").checked && Object.keys(S.stripes).length > 0;
+  const on = enabledTypes();
+  const overlayOn = on.size > 0 && Object.keys(S.stripes).length > 0;
   const showLines = s >= 4, label = s >= LOD_LABEL, detail = s >= LOD_DETAIL;
   const font = st.font_family;
   const vis = [];
@@ -186,7 +266,7 @@ function draw() {
   ctx.lineWidth = Math.max(0.5, st.line_width * s); ctx.strokeStyle = st.line_color;
   for (const [n, x, y] of vis) {
     const key = `${n.Z}_${n.N}`, base = S.colors[key] || "#e0e0e0";
-    const types = overlayOn ? S.stripes[key] : null;
+    const types = overlayOn ? (S.stripes[key] || []).filter(t => on.has(t)) : null;
     let textBg = base;
     if (types && types.length) {
       const h = s / types.length;
@@ -230,6 +310,7 @@ function draw() {
     ctx.strokeRect(selv[1], selv[2], s, s); ctx.restore();
   }
   if (s >= 6) drawAxes(vis, s);
+  drawPubs(); drawBrand();
 }
 
 function drawAxes(vis, s) {
@@ -329,8 +410,12 @@ function wire() {
     draw();
   }, { passive: false });
   $("fit").onclick = fit;
-  $("overlay").onchange = () => { S.style.overlay = $("overlay").checked; saveStyle(); draw(); };
-  for (const k of ["zmin", "zmax", "nmin", "nmax", "vmin", "vmax"]) $(k).onchange = async () => { await recolor(); if (k[0] !== "v") fit(); };
+  $("overlay").onchange = () => setOverlayTypes($("overlay").checked ? S.meta.types.map(t => t.key) : []);
+  $("pubsBtn").onclick = () => setPubs(!S.style.show_pubs);
+  $("brandOn").onchange = async () => { S.style.show_branding = $("brandOn").checked; saveStyle(); await loadDeco(); draw(); };
+  for (const k of ["zmin", "zmax", "nmin", "nmax", "vmin", "vmax"]) $(k).onchange = async () => {
+    await recolor(); if (k[0] !== "v") { await loadDeco(); fit(); }
+  };
   $("est").onchange = () => { S.style.include_estimated = $("est").checked; saveStyle(); recolor(); };
   $("resetStyle").onclick = () => { localStorage.removeItem(STYLE_KEY); location.reload(); };
   for (const k of ["boxmm", "detail", "legendOn", "title"]) $(k).oninput = () => {
@@ -367,7 +452,7 @@ function download(blob, name) {
 async function exportFile(kind) {
   const msg = $("exportMsg"); msg.textContent = "Rendering…";
   try {
-    const st = { ...S.style, overlay: $("overlay").checked };
+    const st = { ...S.style };
     const body = { mode: S.mode, region: regionObj(), style: st,
       vmin: $("vmin").value === "" ? null : +$("vmin").value, vmax: $("vmax").value === "" ? null : +$("vmax").value };
     const svgText = await api("/api/export.svg", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -420,6 +505,7 @@ async function saveMeas() {
   try {
     const res = await api("/api/measurements", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rows }) });
     S.rows = res.rows; S.stripes = res.stripes;
+    if (S.style.show_pubs) await loadDeco();
     $("measDlg").close(); draw(); showInfo(S.sel);
   } catch (e) { $("measErr").textContent = e.message.replaceAll("; ", "\n"); }
 }
