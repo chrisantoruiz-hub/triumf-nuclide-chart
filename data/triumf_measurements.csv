@@ -4,7 +4,9 @@ nuclide,type,facility,year,reference,notes
 100Sr,mass,TITAN,2016,"Phys. Rev. C 93, 045807 (2016)",arXiv:1512.07105
 101Sr,mass,TITAN,2016,"Phys. Rev. C 93, 045807 (2016)",arXiv:1512.07105
 102Rb,decay,GRIFFIN,2016,"Phys. Rev. C 93, 054301 (2016)",
+10Be,mass,TITAN,2009,"Phys. Lett. B 675, 170 (2009)","added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
 10Be,coulex,TIGRESS,2012-2013,"Phys. Rev. C 86, 041303 (2012); Capture Gamma-Ray Spectroscopy and Related Topics, 629 (2013)",reorientation (PI)
+10C,mass,TITAN,2013,"Annalen Phys. 525, 529 (2013)","added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
 10C,decay,8pi,2016,"Phys. Rev. Lett. 116, 172501 (2016)",superallowed half-life
 10C,iris,IRIS,2017,"Phys. Rev. Lett. 118, 262502 (2017)","elastic (p,p)"
 110In,decay,8pi,2009-2020,"Phys. Rev. C 80, 032502 (2009); Phys. Rev. C 86, 044304 (2012); Capture Gamma-Ray Spectroscopy and Related Topics, 562 (2013); EPJ Web Conf. 66, Di (2014); Proceedings of the Conference on Advances in Radioactive Isotope Science (ARIS2014), 030014 (2015); Eur. Phys. J. A 52, 36 (2016); Phys. Rev. Lett. 123, 142502 (2019); Phys. Rev. C 101, 044302 (2020); J. Phys. Conf. Ser. 1643, 012131 (2020)","110Cd daughter; 110,112Cd daughters (PI)"
@@ -13,10 +15,12 @@ nuclide,type,facility,year,reference,notes
 114Sb,decay,GRIFFIN,2025,"Nucl. Phys. A 1059, 123090 (2025)",arXiv:2504.17174
 116In,decay,8pi,2017,"Eur. Phys. J. A 53, 27 (2017); Eur. Phys. J. A 53, 216 (2017)",116Sn daughter
 118In,decay,GRIFFIN,2020,"Phys. Rev. C 102, 024323 (2020)",
+11Be,mass,TITAN,2009,"Phys. Lett. B 675, 170 (2009)","added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
 11Be,decay,ISAC,2019,"Phys. Rev. Lett. 123, 082501 (2019)","beta-delayed proton, pAT-TPC; arXiv:1907.00114"
 11Be,transfer,ISAC-II,2021,"Phys. Rev. C 104, 044601 (2021)","(p,d); INSPIRE abstract"
 11Be,iris,IRIS,2010,"Phys. Lett. B 682, 391 (2010)","(d,p) (PI)"
 11Be,coulex,TIGRESS,2014,"Phys. Lett. B 732, 210 (2014); Fission and Properties of Neutron-Rich Nuclei - Proceedings of the Fifth International Conference on ICFN5. Edited by Hamilton Joseph H & Ramayya Akunuri V. Published by World Scientific Publishing Co. Pte. Ltd, 678 (2014)",on 196Pt; INSPIRE abstract
+11Li,mass,TITAN,2008,"Phys. Rev. Lett. 101, 202501 (2008)","arXiv:0807.1260; not in the PSD publication list, added from INSPIRE (PI)"
 11Li,decay,ISAC,2004-2009,"APS DNP abstract 27, GD.002 (2004); Phys. Rev. C 70, 031302 (2004); APS April Meeting Abstracts 2004, K1.038 (2004); Proton Emitting Nuclei and Related Topics 961, 218 (2007); Phys. Rev. Lett. 101, 212501 (2008); Phys. Rev. C 80, 034318 (2009)",
 11Li,iris,IRIS,2008-2026,"Phys. Rev. Lett. 100, 192502 (2008); Phys. Rev. C 79, 031603 (2009); Phys. Rev. Lett. 114, 192502 (2015); Phys. Lett. B 755, 481 (2016); Phys. Lett. B 774, 268 (2017); Phys. Rev. C 114, 024313 (2026)","(p,t); (p,p') and (p,d)"
 11Li,laser,ISAC,2011,"Physical Review A 83, 012516 (2011)",isotope shift; arXiv:1009.0393 (other Li isotopes measured at GSI)
@@ -25,14 +29,18 @@ nuclide,type,facility,year,reference,notes
 122Cs,decay,8pi,2016-2024,"EPJ Web Conf. 107, 03014 (2016); Physics Procedia 90, 435 (2017); EPJ Web Conf. 178, 02026 (2018); Phys. Rev. C 110, 024305 (2024)",
 124Cs,decay,8pi,2015-2018,"Phys. Rev. C 91, 044320 (2015); Proceedings of the Conference on Advances in Radioactive Isotope Science (ARIS2014), 030015 (2015); Eur. Phys. J. A 53, 184 (2017); Eur. Phys. J. A 54, 213 (2018)",
 124Cs,decay,TITAN,2013,"Eur. Phys. J. A 49, 142 (2013)",in-trap EC branching; arXiv:1310.4248
+125Cd,mass,TITAN,2017,"Phys. Rev. C 96, 044323 (2017)","arXiv:1705.04449; isomers; added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
 125In,mass,TITAN,2018,"Phys. Rev. C 97, 024312 (2018)","Penning trap, charge-bred; INSPIRE abstract"
+126Cd,mass,TITAN,2017,"Phys. Rev. C 96, 044323 (2017)","arXiv:1705.04449; isomers; added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
 126In,mass,TITAN,2018,"Phys. Rev. C 97, 024312 (2018)","Penning trap, charge-bred; INSPIRE abstract"
+127Cd,mass,TITAN,2017,"Phys. Rev. C 96, 044323 (2017)","arXiv:1705.04449; isomers; added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
 127In,mass,TITAN,2018,"Phys. Rev. C 97, 024312 (2018)","Penning trap, charge-bred; INSPIRE abstract"
 128Cd,decay,GRIFFIN,2016,"Phys. Rev. C 93, 062801 (2016)",half-lives
 128In,mass,TITAN,2018,"Phys. Rev. C 97, 024312 (2018)","Penning trap, charge-bred; INSPIRE abstract"
 129Cd,decay,GRIFFIN,2016-2020,"Phys. Rev. C 93, 062801 (2016); Phys. Rev. C 102, 024337 (2020)",
 129In,mass,TITAN,2018,"Phys. Rev. C 97, 024312 (2018)","Penning trap, charge-bred; INSPIRE abstract"
 129In,decay,GRIFFIN,2021,"Phys. Rev. C 103, 024310 (2021)",
+12Be,mass,TITAN,2010,"Phys. Rev. C 81, 024314 (2010)","added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
 12Be,iris,IRIS,2023,"Phys. Rev. C 108, 034601 (2023)","(d,p)"
 12C,dragon_ag,DRAGON,2006,"Phys. Rev. Lett. 97, 242503 (2006)",stable beam
 12C,coulex,TIGRESS,2018,"Phys. Lett. B 777, 250 (2018)",reorientation; stable beam
@@ -142,11 +150,20 @@ nuclide,type,facility,year,reference,notes
 3He,dragon_ag,DRAGON,2012-2015,"J. Phys. Conf. Ser. 337, 012057 (2012); Nucl. Instrum. Methods A 700, 179 (2013); EPJ Web Conf. 66, Di (2014); Proceedings of the Conference on Advances in Radioactive Isotope Science (ARIS2014), 020028 (2015)",stable beam
 3He,scattering,SONIK,2024,"Phys. Rev. C 109, 015802 (2024)","4He(3He,3He); stable beam"
 40Ca,dragon_ag,DRAGON,2007-2008,"Nucl. Instrum. Methods B 259, 688 (2007); J. Phys. G 35, 014034 (2008)",stable beam
+44K,mass,TITAN,2012,"Phys. Rev. C 85, 024317 (2012)","arXiv:1111.1359; added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
 46K,decay,GRIFFIN,2019,"Phys. Rev. C 100, 054327 (2019)",
+47K,mass,TITAN,2012,"Phys. Rev. C 85, 024317 (2012)","arXiv:1111.1359; added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
 47K,decay,GRIFFIN,2020,"Phys. Rev. C 102, 054314 (2020)",
 47K,laser,TRINAT,2024-2026,"Phys. Rev. C 109, L052501 (2024); EPJ Web Conf. 378, 04005 (2026)",
+48Ca,mass,TITAN,2014,"Phys. Rev. C 89, 045502 (2014)","arXiv:1308.3815; Qbb; stable; added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
+48K,mass,TITAN,2012,"Phys. Rev. C 85, 024317 (2012)","arXiv:1111.1359; added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
+48Ti,mass,TITAN,2014,"Phys. Rev. C 89, 045502 (2014)","arXiv:1308.3815; Qbb; stable; added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
+49Ca,mass,TITAN,2012,"Phys. Rev. C 85, 024317 (2012)","arXiv:1111.1359; added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
+49K,mass,TITAN,2012,"Phys. Rev. C 85, 024317 (2012)","arXiv:1111.1359; added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
 4He,inbeam,SPICE/TIGRESS,2018,"Eur. Phys. J. A 54, 165 (2018)","110Pd(alpha,alpha') E0; stable beam; INSPIRE abstract"
+50Ca,mass,TITAN,2012,"Phys. Rev. C 85, 024317 (2012)","arXiv:1111.1359; added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
 50Ca,decay,GRIFFIN,2017,"Phys. Rev. C 96, 044329 (2017)",arXiv:1710.06338
+50K,mass,TITAN,2012,"Phys. Rev. C 85, 024317 (2012)","arXiv:1111.1359; added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
 50Sc,decay,GRIFFIN,2021,"Phys. Rev. C 104, 024314 (2021)",and 50mSc
 51Ca,mass,TITAN,2012,"Phys. Rev. Lett. 109, 032506 (2012)",arXiv:1204.1987
 51Cr,mass,TITAN,2014,"Phys. Rev. C 89, 044318 (2014)",Q value 51Cr-51V
@@ -187,7 +204,9 @@ nuclide,type,facility,year,reference,notes
 68Mn,mass,TITAN,2025,"Phys. Rev. C 112, 014332 (2025)",MR-TOF; isotopes from arXiv:2502.18610
 68Mn,decay,GRIFFIN,2026,"EPJ Web Conf. 378, 01044 (2026)",
 69Fe,mass,TITAN,2022,"Phys. Rev. C 105, L041301 (2022)",MR-TOF; arXiv:2203.10141
+6He,mass,TITAN,2012,"Phys. Rev. Lett. 108, 052504 (2012)","arXiv:1107.1684; added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
 6He,transfer,TIGRESS/SHARC,2014,"Phys. Rev. C 89, 024602 (2014)","12C(6He,4He); arXiv:1312.1196"
+6Li,mass,TITAN,2009,"Phys. Rev. C 80, 044318 (2009)","stable; added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
 6Li,dragon_ag,DRAGON,2021,"Nucl. Instrum. Methods A 987, 164828 (2021)",stable beam
 6Li,scattering,ISAC,2012-2017,"Nuclear Structure and Dynamics 2012 1491, 395 (2012); EPJ Web Conf. 66, Di (2014); J. Phys. Conf. Ser. 515, 012006 (2014); EPJ Web Conf. 88, 01004 (2015); Phys. Rev. C 95, 034617 (2017)","Li+Sn fusion, stacked-target activation; stable beams (PI)"
 70Br,decay,GRIFFIN,2024,"Phys. Rev. C 110, 024318 (2024)",70Se; method not verified (PI confirmed TRIUMF)
@@ -195,6 +214,7 @@ nuclide,type,facility,year,reference,notes
 71Ga,mass,TITAN,2013,"Phys. Lett. B 722, 233 (2013)","Q value, on-line produced; INSPIRE abstract"
 71Ge,mass,TITAN,2013,"Phys. Lett. B 722, 233 (2013)","Q value, on-line produced; INSPIRE abstract"
 74Cu,decay,GRIFFIN,2023,"Phys. Rev. Lett. 130, 122502 (2023)",arXiv:2302.07394
+74Rb,mass,TITAN,2011-2015,"Phys. Rev. Lett. 107, 272501 (2011); Annalen Phys. 525, 529 (2013); Phys. Rev. C 91, 045504 (2015)","arXiv:1109.3494; other neutron-deficient Rb not named in abstract; added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
 74Rb,decay,8pi,2001-2013,"Phys. Rev. Lett. 86, 1454 (2001); Phys. Rev. C 88, 045501 (2013); Capture Gamma-Ray Spectroscopy and Related Topics, 427 (2013)",superallowed
 74Rb,laser,collinear laser,2011,"Phys. Rev. Lett. 107, 212502 (2011)",arXiv:1110.1656
 74Sr,mass,TITAN,2025,"Phys. Rev. C 111, 014327 (2025)",MR-TOF
@@ -203,6 +223,7 @@ nuclide,type,facility,year,reference,notes
 76Rb,laser,collinear laser,2011,"Phys. Rev. Lett. 107, 212502 (2011)",arXiv:1110.1656
 76Se,dragon_ag,DRAGON,2020,"Phys. Lett. B 807, 135575 (2020)",stable beam
 76Sr,mass,TITAN,2025,"Phys. Rev. C 111, 014327 (2025)",MR-TOF
+78Rb,mass,TITAN,2012,"Phys. Rev. C 85, 044311 (2012)","arXiv:1112.0614; isomer resolved; added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
 78Rb,laser,collinear laser,2011,"Phys. Rev. Lett. 107, 212502 (2011)",arXiv:1110.1656
 7Be,decay,BeEST,2020-2026,"Phys. Rev. Lett. 125, 032701 (2020); Phys. Rev. Lett. 126, 021803 (2021); Nature 638, 640 (2025); Phys. Rev. C 114, 014624 (2026)",implanted at ISAC into STJ sensors
 7Be,dragon_ag,DRAGON,2020-2022,"J. Phys. Conf. Ser. 1668, 012035 (2020); Phys. Rev. Lett. 129, 162701 (2022); Phys. Rev. C 106, 045805 (2022)",
@@ -224,25 +245,32 @@ nuclide,type,facility,year,reference,notes
 86Ga,mass,TITAN,2025,"Phys. Rev. Lett. 134, 062701 (2025)",first-time masses named in arXiv:2309.11716; other Zn/Ga in the paper not listed
 86Kr,inbeam,TIGRESS/TIP,2018,"Phys. Rev. C 97, 044311 (2018)",DSAM lifetimes; arXiv:1801.03022
 86Kr,scattering,EMMA,2025,"Phys. Rev. Lett. 134, 112701 (2025)","(alpha,n); facility inferred from authors (PI confirmed TRIUMF)"
+8He,mass,TITAN,2008-2012,"Phys. Rev. Lett. 101, 012501 (2008); Phys. Rev. Lett. 108, 052504 (2012)","added from INSPIRE (not in PSD list), isotopes from abstract (PI); arXiv:1107.1684"
 8He,iris,IRIS,2021,"Phys. Lett. B 822, 136710 (2021)","(p,p')"
 8He,scattering,ISAC,2016,"Phys. Lett. B 754, 323 (2016)",8He+p elastic (PI)
 8Li,decay,MTV,2011-2016,"J. Phys. Conf. Ser. 312, 102011 (2011); EPJ Web Conf. 66, Di (2014); JPS Conference Proceedings 2, 013063 (2014); JPS Conference Proceedings 2, 013069 (2014); Physics of Particles and Nuclei 45, 244 (2014); Hyperfine Interact. 225, 193 (2014); Hyperfine Interact. 237, 125 (2016)",polarized 8Li
 8Li,transfer,ISAC,2013,"Phys. Rev. C 88, 025804 (2013)","7Li(8Li,7Li)8Li (PI)"
 90Y,decay,GRIFFIN,2020,"APS DNP abstract 2020, RP.006 (2020)",90Zr two-photon decay; parent assumed 90Y (PI confirmed TRIUMF)
 93Kr,transfer,TIGRESS/SHARC,2025,"Phys. Lett. B 862, 139352 (2025)","(d,p) (PI: not IRIS)"
+94Rb,mass,TITAN,2012,"Phys. Rev. C 85, 064308 (2012)","arXiv:1204.4139; added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
+94Sr,mass,TITAN,2012,"Phys. Rev. C 85, 064308 (2012)","arXiv:1204.4139; added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
 94Sr,transfer,TIGRESS/SHARC,2019-2020,"Phys. Rev. C 100, 054321 (2019); Phys. Rev. C 102, 024335 (2020)","(d,p) and (d,t)"
 94Sr,scattering,EMMA,2025,"Phys. Rev. Lett. 134, 112701 (2025)","(alpha,n); facility inferred from authors (PI confirmed TRIUMF)"
 95Sr,transfer,TIGRESS/SHARC,2018-2020,"Phys. Lett. B 786, 94 (2018); Phys. Rev. C 100, 054321 (2019); Phys. Rev. C 102, 024335 (2020)","(d,p) and (d,t); (d,p) to 96Sr"
 96Kr,mass,TITAN,2020,"Hyperfine Interact. 241, 59 (2020)",
 96Sr,transfer,TIGRESS/SHARC,2019-2020,"Phys. Rev. C 100, 054321 (2019); Phys. Rev. C 102, 024335 (2020)","(d,p) and (d,t)"
 96Y,decay,GRIFFIN,2026,"Phys. Lett. B 877, 140481 (2026)",96Zr daughter; Coulex part of the paper was at MLL Munich
+97Rb,mass,TITAN,2012,"Phys. Rev. C 85, 064308 (2012)","arXiv:1204.4139; added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
+97Sr,mass,TITAN,2012,"Phys. Rev. C 85, 064308 (2012)","arXiv:1204.4139; added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
 97Sr,transfer,TIGRESS/SHARC,2016,"Phys. Rev. C 93, 014315 (2016)",98Sr; method not verified (PI confirmed TRIUMF)
-98Rb,mass,TITAN,2016,"Phys. Rev. C 93, 045807 (2016)",arXiv:1512.07105
+98Rb,mass,TITAN,2012-2016,"Phys. Rev. C 85, 064308 (2012); Phys. Rev. C 93, 045807 (2016)","arXiv:1512.07105; arXiv:1204.4139; Phys. Rev. C 85, 064308 added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
 98Rb,laser,collinear laser,2015,"Eur. Phys. J. A 51, 23 (2015)",and isomer (PI)
-98Sr,mass,TITAN,2016,"Phys. Rev. C 93, 045807 (2016)",arXiv:1512.07105
+98Sr,mass,TITAN,2012-2016,"Phys. Rev. C 85, 064308 (2012); Phys. Rev. C 93, 045807 (2016)","arXiv:1512.07105; arXiv:1204.4139; Phys. Rev. C 85, 064308 added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
 98Y,decay,GRIFFIN,2025,"EPJ Web Conf. 329, 01012 (2025)",98Zr daughter
 99Rb,mass,TITAN,2016,"Phys. Rev. C 93, 045807 (2016)",arXiv:1512.07105
-99Sr,mass,TITAN,2016,"Phys. Rev. C 93, 045807 (2016)",arXiv:1512.07105
+99Sr,mass,TITAN,2012-2016,"Phys. Rev. C 85, 064308 (2012); Phys. Rev. C 93, 045807 (2016)","arXiv:1512.07105; arXiv:1204.4139; Phys. Rev. C 85, 064308 added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
+9Be,mass,TITAN,2009-2012,"Phys. Lett. B 675, 170 (2009); Phys. Rev. Lett. 108, 212501 (2012)","added from INSPIRE (not in PSD list), isotopes from abstract (PI); arXiv:1204.4133; IMME analysis of TITAN masses"
+9Li,mass,TITAN,2012,"Phys. Rev. Lett. 108, 212501 (2012)","arXiv:1204.4133; IMME analysis of TITAN masses; added from INSPIRE (not in PSD list), isotopes from abstract (PI)"
 9Li,transfer,ISAC-II,2024,"EPJ Web Conf. 311, 00026 (2024)",multi-nucleon transfer on B; INSPIRE abstract
 9Li,transfer,TUDA,2008-2017,"Phys. Lett. B 660, 26 (2008); J. Phys. Conf. Ser. 590, 012037 (2015); Nuclear Structure and Dynamics 2015 1681, 030005 (2015); J. Phys. Conf. Ser. 630, 012019 (2015); Phys. Rev. Lett. 118, 012701 (2017)","d(9Li,p)10Li at ISAC-II; INSPIRE abstract; d(9Li,t)8Li (PI: not IRIS)"
 9Li,iris,IRIS,2013,"Phys. Lett. B 721, 224 (2013)",inelastic (PI)
